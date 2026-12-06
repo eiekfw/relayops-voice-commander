@@ -111,7 +111,7 @@ def _split_sentences(text: str) -> list[str]:
     clean = _sanitize_voice(text)
     if not clean:
         return []
-    parts = re.findall(r"[^.!?。！？]+[.!?。！？]*", clean)
+    parts = re.split(r"(?<=[。！？])|(?<=[.!?])(?=\s|$)", clean)
     return [p.strip() for p in parts if p.strip()]
 
 
