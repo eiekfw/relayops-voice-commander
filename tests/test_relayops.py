@@ -1,8 +1,16 @@
 import json
 from fastapi.testclient import TestClient
 
+from app.gemini_agent import _split_sentences
 from app.incident_engine import engine
 from app.main import app
+
+
+def test_split_sentences_preserves_versions_and_decimals():
+    chunks = _split_sentences("Deploy v4.18.2 spiked errors to 68.4%! Roll back to v4.18.1?")
+    assert chunks == ["Deploy v4.18.2 spiked errors to 68.4%!", "Roll back to v4.18.1?"]
+    zh_chunks = _split_sentences("已切換至繁體中文。目前錯誤率 0.2%。")
+    assert zh_chunks == ["已切換至繁體中文。", "目前錯誤率 0.2%。"]
 
 
 def test_health_and_twiml_multilingual():
