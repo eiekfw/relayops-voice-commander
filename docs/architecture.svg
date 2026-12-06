@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+  <defs>
+    <marker id="aBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#4f46e5"/></marker>
+    <marker id="aRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#e11d48"/></marker>
+    <marker id="aGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#059669"/></marker>
+    <marker id="aAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#d97706"/></marker>
+  </defs>
+
+  <rect width="1200" height="650" fill="#f8fafc" rx="16"/>
+  <rect width="1200" height="86" fill="#0f172a" rx="16"/>
+  <rect y="70" width="1200" height="16" fill="#0f172a"/>
+  <circle cx="40" cy="43" r="8" fill="#ef4444"/>
+  <text x="60" y="40" fill="#f8fafc" font-size="21" font-weight="700">RelayOps // Autonomous Voice Incident Commander — Architecture</text>
+  <text x="60" y="64" fill="#94a3b8" font-size="12">TWILIO CONVERSATIONRELAY × PYTHON FASTAPI × GOOGLE GEMINI 3.5 FLASH-LITE × 2FA DTMF PIN CHANGE GATE</text>
+
+  <!-- Box 1: On-Call SRE Phone -->
+  <g transform="translate(36, 132)">
+    <rect width="225" height="205" rx="12" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+    <text x="16" y="30" fill="#4f46e5" font-size="13" font-weight="700">1. ON-CALL SRE PHONE</text>
+    <line x1="16" y1="42" x2="209" y2="42" stroke="#e2e8f0"/>
+    <text x="16" y="66" fill="#0f172a" font-size="11">• Receives P0 Outbound Page</text>
+    <text x="16" y="88" fill="#0f172a" font-size="11">• Or Dials Incident Hotline</text>
+    <text x="16" y="110" fill="#0f172a" font-size="11">• Hands-Free Barge-In Voice</text>
+    <text x="16" y="136" fill="#d97706" font-size="11" font-weight="700">• 2FA Phone Keypad (DTMF):</text>
+    <text x="24" y="156" fill="#475569" font-size="10.5">7319# Authorize Rollback</text>
+    <text x="24" y="174" fill="#475569" font-size="10.5">*     Switch EN/繁中/日本語</text>
+    <text x="24" y="192" fill="#475569" font-size="10.5">0     Executive Brief</text>
+  </g>
+
+  <!-- Box 2: Twilio Cloud -->
+  <g transform="translate(320, 122)">
+    <rect width="265" height="225" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+    <text x="16" y="30" fill="#be123c" font-size="13" font-weight="700">2. TWILIO VOICE PLATFORM</text>
+    <line x1="16" y1="42" x2="249" y2="42" stroke="#fecdd3"/>
+    <text x="16" y="66" fill="#881337" font-size="11.5" font-weight="700">ConversationRelay Engine</text>
+    <text x="16" y="88" fill="#4c0519" font-size="10.5">• Deepgram nova-2-general STT</text>
+    <text x="16" y="108" fill="#4c0519" font-size="10.5">• Multilingual Google TTS:</text>
+    <text x="24" y="126" fill="#0369a1" font-size="10">en-US | zh-TW | ja-JP</text>
+    <text x="16" y="148" fill="#4c0519" font-size="10.5">• Real-Time Barge-In Interrupt</text>
+    <text x="16" y="168" fill="#4c0519" font-size="10.5">• Live DTMF 2FA PIN Capture</text>
+    <text x="16" y="188" fill="#4c0519" font-size="10.5">• Programmable Voice Outbound</text>
+    <text x="16" y="208" fill="#4c0519" font-size="10.5">• X-Twilio-Signature Security</text>
+  </g>
+
+  <!-- Box 3: Python FastAPI Server -->
+  <g transform="translate(648, 114)">
+    <rect width="275" height="242" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <text x="16" y="30" fill="#047857" font-size="13" font-weight="700">3. RELAYOPS FASTAPI ENGINE</text>
+    <line x1="16" y1="42" x2="259" y2="42" stroke="#d1fae5"/>
+    <text x="16" y="65" fill="#0f172a" font-size="10.5">• POST /twiml (&lt;ConversationRelay&gt;)</text>
+    <text x="16" y="86" fill="#0f172a" font-size="10.5">• WSS /ws/relay Bidirectional Hub</text>
+    <text x="16" y="107" fill="#d97706" font-size="10.5" font-weight="700">• 2FA DTMF PIN Safety Gate</text>
+    <text x="16" y="128" fill="#0f172a" font-size="10.5">• Async Barge-In Context Pruner</text>
+    <text x="16" y="149" fill="#0f172a" font-size="10.5">• PagerDuty / Datadog Webhook</text>
+    <text x="24" y="166" fill="#475569" font-size="9.5">(POST /api/webhooks/alert)</text>
+    <text x="16" y="187" fill="#0f172a" font-size="10.5">• Live 4s Metrics &amp; Rollback Sim</text>
+    <text x="16" y="208" fill="#0f172a" font-size="10.5">• Auto-Postmortem Generator</text>
+    <text x="16" y="229" fill="#0f172a" font-size="10.5">• SSE War Room Stream (/api/events)</text>
+  </g>
+
+  <!-- Box 4: Gemini -->
+  <g transform="translate(968, 122)">
+    <rect width="198" height="225" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+    <text x="14" y="30" fill="#3730a3" font-size="13" font-weight="700">4. GOOGLE GEMINI</text>
+    <line x1="14" y1="42" x2="184" y2="42" stroke="#c7d2fe"/>
+    <text x="14" y="65" fill="#1e1b4b" font-size="11.5" font-weight="700">3.5 Flash-Lite</text>
+    <text x="14" y="86" fill="#312e81" font-size="10.5">• 8 Real SRE Tools:</text>
+    <text x="20" y="105" fill="#4338ca" font-size="9.5">get_incident_diagnostics</text>
+    <text x="20" y="121" fill="#4338ca" font-size="9.5">query_error_logs</text>
+    <text x="20" y="137" fill="#4338ca" font-size="9.5">arm_rollback_deployment</text>
+    <text x="20" y="153" fill="#4338ca" font-size="9.5">arm_scale_service</text>
+    <text x="20" y="169" fill="#4338ca" font-size="9.5">arm_regional_failover</text>
+    <text x="20" y="185" fill="#4338ca" font-size="9.5">switch_oncall_language</text>
+    <text x="20" y="201" fill="#4338ca" font-size="9.5">generate_postmortem</text>
+  </g>
+
+  <!-- Box 5: SQLite Audit & Postmortems -->
+  <g transform="translate(648, 425)">
+    <rect width="275" height="145" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="16" y="28" fill="#0369a1" font-size="12.5" font-weight="700">5. SQLITE AUDIT &amp; POSTMORTEMS</text>
+    <line x1="16" y1="40" x2="259" y2="40" stroke="#e0f2fe"/>
+    <text x="16" y="64" fill="#0f172a" font-size="10.5">• Signed Change-Control Audit Log</text>
+    <text x="16" y="84" fill="#0f172a" font-size="10.5">• PIN Approval / Denial History</text>
+    <text x="16" y="104" fill="#0f172a" font-size="10.5">• Auto-Generated Postmortems</text>
+    <text x="16" y="124" fill="#059669" font-size="10.5">• MTTR &amp; Barge-In Telemetry</text>
+  </g>
+
+  <!-- Box 6: Enterprise SRE War Room -->
+  <g transform="translate(36, 425)">
+    <rect width="549" height="145" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+    <text x="16" y="28" fill="#b45309" font-size="12.5" font-weight="700">6. LIVE SRE WAR ROOM DASHBOARD &amp; BROWSER SIMULATOR</text>
+    <line x1="16" y1="40" x2="533" y2="40" stroke="#fef3c7"/>
+    <text x="16" y="64" fill="#0f172a" font-size="10.5">• Live SVG Error Rate / p99 Latency Chart (plunges 68% → 0.2% on PIN rollback)</text>
+    <text x="16" y="84" fill="#0f172a" font-size="10.5">• 3 Real P0/P1 Scenarios + Signed Audit Trail + ConversationRelay Frame Inspector</text>
+    <text x="16" y="104" fill="#be123c" font-size="10.5">• Judge Outbound Pager Trigger (POST /api/page-oncall)</text>
+    <text x="16" y="124" fill="#047857" font-size="10.5">• Built-In Browser Voice + 12-Key DTMF Simulator (exact /ws/relay protocol)</text>
+  </g>
+
+  <!-- Arrows -->
+  <line x1="261" y1="230" x2="314" y2="230" stroke="#e11d48" stroke-width="2.2" marker-end="url(#aRed)" marker-start="url(#aRed)"/>
+  <text x="263" y="217" fill="#be123c" font-size="9.5">PSTN Voice</text>
+  <text x="268" y="246" fill="#d97706" font-size="9.5">+ DTMF</text>
+
+  <line x1="585" y1="190" x2="642" y2="190" stroke="#059669" stroke-width="2.2" marker-end="url(#aGreen)"/>
+  <text x="588" y="176" fill="#047857" font-size="9">setup/prompt</text>
+  <text x="586" y="205" fill="#047857" font-size="9">interrupt/dtmf</text>
+
+  <line x1="642" y1="265" x2="585" y2="265" stroke="#d97706" stroke-width="2.2" marker-end="url(#aAmber)"/>
+  <text x="593" y="253" fill="#b45309" font-size="9">text / end</text>
+  <text x="592" y="280" fill="#b45309" font-size="9">language</text>
+
+  <line x1="923" y1="235" x2="962" y2="235" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#aBlue)" marker-start="url(#aBlue)"/>
+  <text x="927" y="220" fill="#3730a3" font-size="9">Gemini</text>
+  <text x="927" y="252" fill="#3730a3" font-size="9">+ Tools</text>
+
+  <line x1="785" y1="356" x2="785" y2="419" stroke="#4f46e5" stroke-width="2" marker-end="url(#aBlue)" marker-start="url(#aBlue)"/>
+
+  <path d="M 648 330 L 615 330 L 615 480 L 591 480" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#aAmber)"/>
+  <text x="598" y="405" fill="#b45309" font-size="9.5" transform="rotate(-90 598 405)">SSE Live</text>
+
+  <path d="M 452 425 L 452 353" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#aRed)"/>
+  <text x="460" y="395" fill="#be123c" font-size="9.5">Outbound Page</text>
+
+  <text x="36" y="622" fill="#64748b" font-size="11">Twilio Voice AI Hackathon 2026–2027 • Track 1: The Voice AI Agent • Open Source (MIT License)</text>
+  <text x="960" y="622" fill="#4f46e5" font-size="11">Python 3.12 + FastAPI</text>
+</svg>
