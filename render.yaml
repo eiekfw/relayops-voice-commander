@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: relayops-voice-commander
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: ONCALL_SAFETY_PIN
+        value: "7319"
+      - key: TWILIO_VALIDATE_SIGNATURE
+        value: "false"
