@@ -52,6 +52,10 @@ def test_pin_gated_rollback_and_postmortem():
     assert engine.state["currentVersion"] == "v4.18.1"
     assert engine.state["postmortem"] is not None
 
+    # Trailing '#' after auto-verified 4-digit PIN is cleanly ignored (no false denial)
+    trailing = engine.process_dtmf("#")
+    assert trailing["action"] == "IGNORED"
+
 
 def test_webhook_alert_and_websocket_e2e():
     with TestClient(app) as client:
