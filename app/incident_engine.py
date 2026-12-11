@@ -475,6 +475,9 @@ class IncidentEngine:
         if d == "#":
             code = self.state["dtmfBuffer"]
             self.state["dtmfBuffer"] = ""
+            if not code:
+                self.persist()
+                return {"action": "IGNORED", "digit": d}
             res = self.verify_pin_and_execute(code, via="dtmf")
             return {"action": "PIN_EVALUATED", "digit": d, **res}
 
