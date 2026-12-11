@@ -1,126 +1,152 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
   <defs>
-    <marker id="aBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#4f46e5"/></marker>
-    <marker id="aRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#e11d48"/></marker>
-    <marker id="aGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#059669"/></marker>
-    <marker id="aAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#d97706"/></marker>
+    <marker id="mCobalt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.2 L9.5 5 L0 8.8 z" fill="#1b4fd8"/></marker>
+    <marker id="mRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.2 L9.5 5 L0 8.8 z" fill="#d92d20"/></marker>
+    <marker id="mGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.2 L9.5 5 L0 8.8 z" fill="#0e8a5f"/></marker>
+    <marker id="mAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.2 L9.5 5 L0 8.8 z" fill="#b86200"/></marker>
+    <pattern id="gridPattern" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#d5d2c8" stroke-width="0.6"/>
+    </pattern>
   </defs>
 
-  <rect width="1200" height="650" fill="#f8fafc" rx="16"/>
-  <rect width="1200" height="86" fill="#0f172a" rx="16"/>
-  <rect y="70" width="1200" height="16" fill="#0f172a"/>
-  <circle cx="40" cy="43" r="8" fill="#ef4444"/>
-  <text x="60" y="40" fill="#f8fafc" font-size="21" font-weight="700">RelayOps // Autonomous Voice Incident Commander — Architecture</text>
-  <text x="60" y="64" fill="#94a3b8" font-size="12">TWILIO CONVERSATIONRELAY × PYTHON FASTAPI × GOOGLE GEMINI 3.5 FLASH-LITE × 2FA DTMF PIN CHANGE GATE</text>
+  <!-- Anodized Chassis Background -->
+  <rect width="1200" height="660" fill="#e3e1db" rx="6"/>
+  <rect y="84" width="1200" height="536" fill="url(#gridPattern)" opacity="0.55"/>
 
-  <!-- Box 1: On-Call SRE Phone -->
-  <g transform="translate(36, 132)">
-    <rect width="225" height="205" rx="12" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
-    <text x="16" y="30" fill="#4f46e5" font-size="13" font-weight="700">1. ON-CALL SRE PHONE</text>
-    <line x1="16" y1="42" x2="209" y2="42" stroke="#e2e8f0"/>
-    <text x="16" y="66" fill="#0f172a" font-size="11">• Receives P0 Outbound Page</text>
-    <text x="16" y="88" fill="#0f172a" font-size="11">• Or Dials Incident Hotline</text>
-    <text x="16" y="110" fill="#0f172a" font-size="11">• Hands-Free Barge-In Voice</text>
-    <text x="16" y="136" fill="#d97706" font-size="11" font-weight="700">• 2FA Phone Keypad (DTMF):</text>
-    <text x="24" y="156" fill="#475569" font-size="10.5">7319# Authorize Rollback</text>
-    <text x="24" y="174" fill="#475569" font-size="10.5">*     Switch EN/繁中/日本語</text>
-    <text x="24" y="192" fill="#475569" font-size="10.5">0     Executive Brief</text>
+  <!-- Top Hardware Rail -->
+  <rect width="1200" height="84" fill="#1a1e24" rx="6"/>
+  <rect y="72" width="1200" height="12" fill="#1a1e24"/>
+  <line x1="0" y1="84" x2="1200" y2="84" stroke="#0d0f13" stroke-width="2"/>
+  <circle cx="38" cy="42" r="7" fill="#f04438"/>
+  <circle cx="38" cy="42" r="12" fill="none" stroke="#f04438" stroke-opacity="0.32" stroke-width="2"/>
+  <text x="62" y="38" fill="#ffffff" font-size="21" font-weight="700" letter-spacing="-0.3">RelayOps — Voice Incident Dispatch Console Architecture</text>
+  <text x="62" y="61" fill="#9ba3b0" font-size="11.5" font-family="'IBM Plex Mono', Consolas, monospace">TWILIO CONVERSATIONRELAY  |  PYTHON FASTAPI  |  GEMINI 3.5 FLASH-LITE  |  2FA DTMF PIN SAFETY GATE</text>
+  <rect x="972" y="25" width="194" height="32" rx="3" fill="#252b34" stroke="#f04438" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="1069" y="45" fill="#ffd5d2" font-size="11.5" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">HOTLINE +1 (928) 764-8753</text>
+
+  <!-- MODULE 1: On-Call SRE Phone -->
+  <g transform="translate(32, 118)">
+    <rect width="224" height="236" rx="4" fill="#f4f3ef" stroke="#a7a397" stroke-width="1.4"/>
+    <rect width="224" height="36" rx="4" fill="#1b4fd8"/>
+    <rect y="30" width="224" height="6" fill="#1b4fd8"/>
+    <text x="14" y="23" fill="#ffffff" font-size="12.5" font-weight="700">01  On-Call SRE Handset</text>
+    <text x="14" y="60" fill="#17191e" font-size="11.5" font-weight="600">Hands-Free PSTN Voice</text>
+    <text x="14" y="79" fill="#494d57" font-size="11">Receives P0 outbound page</text>
+    <text x="14" y="96" fill="#494d57" font-size="11">or dials live incident trunk</text>
+    <text x="14" y="113" fill="#494d57" font-size="11">Real-time voice barge-in</text>
+    <line x1="14" y1="128" x2="210" y2="128" stroke="#c6c3b9"/>
+    <text x="14" y="148" fill="#b86200" font-size="11.5" font-weight="700">2FA Hardware Keypad (DTMF)</text>
+    <rect x="14" y="158" width="196" height="64" rx="3" fill="#13161b"/>
+    <text x="24" y="177" fill="#fdb022" font-size="10.5" font-family="'IBM Plex Mono', Consolas, monospace">7319#  Authorize rollback</text>
+    <text x="24" y="195" fill="#98a2b3" font-size="10.5" font-family="'IBM Plex Mono', Consolas, monospace">*      EN / zh-TW / ja-JP</text>
+    <text x="24" y="213" fill="#32d583" font-size="10.5" font-family="'IBM Plex Mono', Consolas, monospace">0      Executive brief</text>
   </g>
 
-  <!-- Box 2: Twilio Cloud -->
-  <g transform="translate(320, 122)">
-    <rect width="265" height="225" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
-    <text x="16" y="30" fill="#be123c" font-size="13" font-weight="700">2. TWILIO VOICE PLATFORM</text>
-    <line x1="16" y1="42" x2="249" y2="42" stroke="#fecdd3"/>
-    <text x="16" y="66" fill="#881337" font-size="11.5" font-weight="700">ConversationRelay Engine</text>
-    <text x="16" y="88" fill="#4c0519" font-size="10.5">• Deepgram nova-2-general STT</text>
-    <text x="16" y="108" fill="#4c0519" font-size="10.5">• Multilingual Google TTS:</text>
-    <text x="24" y="126" fill="#0369a1" font-size="10">en-US | zh-TW | ja-JP</text>
-    <text x="16" y="148" fill="#4c0519" font-size="10.5">• Real-Time Barge-In Interrupt</text>
-    <text x="16" y="168" fill="#4c0519" font-size="10.5">• Live DTMF 2FA PIN Capture</text>
-    <text x="16" y="188" fill="#4c0519" font-size="10.5">• Programmable Voice Outbound</text>
-    <text x="16" y="208" fill="#4c0519" font-size="10.5">• X-Twilio-Signature Security</text>
+  <!-- MODULE 2: Twilio Cloud -->
+  <g transform="translate(314, 118)">
+    <rect width="268" height="236" rx="4" fill="#f4f3ef" stroke="#a7a397" stroke-width="1.4"/>
+    <rect width="268" height="36" rx="4" fill="#d92d20"/>
+    <rect y="30" width="268" height="6" fill="#d92d20"/>
+    <text x="14" y="23" fill="#ffffff" font-size="12.5" font-weight="700">02  Twilio ConversationRelay</text>
+    <text x="14" y="60" fill="#17191e" font-size="11.5" font-weight="600">Low-Latency Voice &amp; Signaling</text>
+    <text x="14" y="80" fill="#494d57" font-size="11">Deepgram nova-2-general STT</text>
+    <text x="14" y="99" fill="#494d57" font-size="11">Multilingual Google Neural TTS:</text>
+    <rect x="14" y="108" width="240" height="24" rx="3" fill="#eceae3" stroke="#c6c3b9"/>
+    <text x="134" y="124" fill="#1b4fd8" font-size="10.5" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">en-US  |  zh-TW  |  ja-JP</text>
+    <text x="14" y="152" fill="#494d57" font-size="11">Instant barge-in interrupt events</text>
+    <text x="14" y="171" fill="#494d57" font-size="11">Live phone keypad DTMF capture</text>
+    <text x="14" y="190" fill="#494d57" font-size="11">Programmable Voice outbound page</text>
+    <text x="14" y="209" fill="#494d57" font-size="11">X-Twilio-Signature webhook verify</text>
   </g>
 
-  <!-- Box 3: Python FastAPI Server -->
-  <g transform="translate(648, 114)">
-    <rect width="275" height="242" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-    <text x="16" y="30" fill="#047857" font-size="13" font-weight="700">3. RELAYOPS FASTAPI ENGINE</text>
-    <line x1="16" y1="42" x2="259" y2="42" stroke="#d1fae5"/>
-    <text x="16" y="65" fill="#0f172a" font-size="10.5">• POST /twiml (&lt;ConversationRelay&gt;)</text>
-    <text x="16" y="86" fill="#0f172a" font-size="10.5">• WSS /ws/relay Bidirectional Hub</text>
-    <text x="16" y="107" fill="#d97706" font-size="10.5" font-weight="700">• 2FA DTMF PIN Safety Gate</text>
-    <text x="16" y="128" fill="#0f172a" font-size="10.5">• Async Barge-In Context Pruner</text>
-    <text x="16" y="149" fill="#0f172a" font-size="10.5">• PagerDuty / Datadog Webhook</text>
-    <text x="24" y="166" fill="#475569" font-size="9.5">(POST /api/webhooks/alert)</text>
-    <text x="16" y="187" fill="#0f172a" font-size="10.5">• Live 4s Metrics &amp; Rollback Sim</text>
-    <text x="16" y="208" fill="#0f172a" font-size="10.5">• Auto-Postmortem Generator</text>
-    <text x="16" y="229" fill="#0f172a" font-size="10.5">• SSE War Room Stream (/api/events)</text>
+  <!-- MODULE 3: RelayOps FastAPI Engine -->
+  <g transform="translate(642, 110)">
+    <rect width="278" height="252" rx="4" fill="#f4f3ef" stroke="#a7a397" stroke-width="1.4"/>
+    <rect width="278" height="36" rx="4" fill="#0e8a5f"/>
+    <rect y="30" width="278" height="6" fill="#0e8a5f"/>
+    <text x="14" y="23" fill="#ffffff" font-size="12.5" font-weight="700">03  RelayOps FastAPI Engine</text>
+    <text x="14" y="60" fill="#17191e" font-size="10.8" font-family="'IBM Plex Mono', Consolas, monospace">POST /twiml  &lt;ConversationRelay&gt;</text>
+    <text x="14" y="80" fill="#17191e" font-size="10.8" font-family="'IBM Plex Mono', Consolas, monospace">WSS  /ws/relay  Bidirectional Hub</text>
+    <rect x="14" y="92" width="250" height="28" rx="3" fill="#fff8eb" stroke="#e09100" stroke-width="1.1"/>
+    <text x="24" y="110" fill="#93370d" font-size="11" font-weight="700">2FA DTMF PIN Safety Change Gate</text>
+    <text x="14" y="140" fill="#494d57" font-size="11">Async barge-in context pruner</text>
+    <text x="14" y="159" fill="#494d57" font-size="11">PagerDuty / Datadog alert webhook</text>
+    <text x="22" y="175" fill="#666b76" font-size="10" font-family="'IBM Plex Mono', Consolas, monospace">POST /api/webhooks/alert</text>
+    <text x="14" y="196" fill="#494d57" font-size="11">4s error-rate &amp; p99 telemetry loop</text>
+    <text x="14" y="215" fill="#494d57" font-size="11">Auto-generated MTTR postmortems</text>
+    <text x="14" y="234" fill="#494d57" font-size="11">SSE dispatch stream (/api/events)</text>
   </g>
 
-  <!-- Box 4: Gemini -->
-  <g transform="translate(968, 122)">
-    <rect width="198" height="225" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
-    <text x="14" y="30" fill="#3730a3" font-size="13" font-weight="700">4. GOOGLE GEMINI</text>
-    <line x1="14" y1="42" x2="184" y2="42" stroke="#c7d2fe"/>
-    <text x="14" y="65" fill="#1e1b4b" font-size="11.5" font-weight="700">3.5 Flash-Lite</text>
-    <text x="14" y="86" fill="#312e81" font-size="10.5">• 8 Real SRE Tools:</text>
-    <text x="20" y="105" fill="#4338ca" font-size="9.5">get_incident_diagnostics</text>
-    <text x="20" y="121" fill="#4338ca" font-size="9.5">query_error_logs</text>
-    <text x="20" y="137" fill="#4338ca" font-size="9.5">arm_rollback_deployment</text>
-    <text x="20" y="153" fill="#4338ca" font-size="9.5">arm_scale_service</text>
-    <text x="20" y="169" fill="#4338ca" font-size="9.5">arm_regional_failover</text>
-    <text x="20" y="185" fill="#4338ca" font-size="9.5">switch_oncall_language</text>
-    <text x="20" y="201" fill="#4338ca" font-size="9.5">generate_postmortem</text>
+  <!-- MODULE 4: Google Gemini -->
+  <g transform="translate(966, 118)">
+    <rect width="202" height="236" rx="4" fill="#f4f3ef" stroke="#a7a397" stroke-width="1.4"/>
+    <rect width="202" height="36" rx="4" fill="#1a1e24"/>
+    <rect y="30" width="202" height="6" fill="#1a1e24"/>
+    <text x="14" y="23" fill="#ffffff" font-size="12.5" font-weight="700">04  Google Gemini</text>
+    <text x="14" y="59" fill="#1b4fd8" font-size="12" font-weight="700">3.5 Flash-Lite</text>
+    <text x="14" y="77" fill="#494d57" font-size="10.5">8 Live SRE Function Tools:</text>
+    <rect x="12" y="86" width="178" height="138" rx="3" fill="#13161b"/>
+    <text x="20" y="104" fill="#d6dce6" font-size="9.6" font-family="'IBM Plex Mono', Consolas, monospace">get_incident_diagnostics</text>
+    <text x="20" y="120" fill="#d6dce6" font-size="9.6" font-family="'IBM Plex Mono', Consolas, monospace">query_error_logs</text>
+    <text x="20" y="136" fill="#fdb022" font-size="9.6" font-family="'IBM Plex Mono', Consolas, monospace">arm_rollback_deployment</text>
+    <text x="20" y="152" fill="#fdb022" font-size="9.6" font-family="'IBM Plex Mono', Consolas, monospace">arm_scale_service</text>
+    <text x="20" y="168" fill="#fdb022" font-size="9.6" font-family="'IBM Plex Mono', Consolas, monospace">arm_regional_failover</text>
+    <text x="20" y="184" fill="#38bdf8" font-size="9.6" font-family="'IBM Plex Mono', Consolas, monospace">switch_oncall_language</text>
+    <text x="20" y="200" fill="#32d583" font-size="9.6" font-family="'IBM Plex Mono', Consolas, monospace">generate_postmortem</text>
+    <text x="20" y="216" fill="#98a2b3" font-size="9.6" font-family="'IBM Plex Mono', Consolas, monospace">register_oncall_engineer</text>
   </g>
 
-  <!-- Box 5: SQLite Audit & Postmortems -->
-  <g transform="translate(648, 425)">
-    <rect width="275" height="145" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
-    <text x="16" y="28" fill="#0369a1" font-size="12.5" font-weight="700">5. SQLITE AUDIT &amp; POSTMORTEMS</text>
-    <line x1="16" y1="40" x2="259" y2="40" stroke="#e0f2fe"/>
-    <text x="16" y="64" fill="#0f172a" font-size="10.5">• Signed Change-Control Audit Log</text>
-    <text x="16" y="84" fill="#0f172a" font-size="10.5">• PIN Approval / Denial History</text>
-    <text x="16" y="104" fill="#0f172a" font-size="10.5">• Auto-Generated Postmortems</text>
-    <text x="16" y="124" fill="#059669" font-size="10.5">• MTTR &amp; Barge-In Telemetry</text>
+  <!-- MODULE 5: SQLite Audit & Postmortems -->
+  <g transform="translate(642, 428)">
+    <rect width="278" height="154" rx="4" fill="#f4f3ef" stroke="#a7a397" stroke-width="1.4"/>
+    <rect width="278" height="32" rx="4" fill="#2b323d"/>
+    <rect y="26" width="278" height="6" fill="#2b323d"/>
+    <text x="14" y="21" fill="#ffffff" font-size="12" font-weight="700">05  SQLite Audit &amp; Postmortems</text>
+    <text x="14" y="57" fill="#17191e" font-size="11">Signed change-control audit ledger</text>
+    <text x="14" y="78" fill="#494d57" font-size="11">PIN approval &amp; denial verification log</text>
+    <text x="14" y="99" fill="#494d57" font-size="11">Structured SRE postmortem records</text>
+    <text x="14" y="120" fill="#0e8a5f" font-size="11" font-weight="600">MTTR, barge-in &amp; tool-call metrics</text>
   </g>
 
-  <!-- Box 6: Enterprise SRE War Room -->
-  <g transform="translate(36, 425)">
-    <rect width="549" height="145" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-    <text x="16" y="28" fill="#b45309" font-size="12.5" font-weight="700">6. LIVE SRE WAR ROOM DASHBOARD &amp; BROWSER SIMULATOR</text>
-    <line x1="16" y1="40" x2="533" y2="40" stroke="#fef3c7"/>
-    <text x="16" y="64" fill="#0f172a" font-size="10.5">• Live SVG Error Rate / p99 Latency Chart (plunges 68% → 0.2% on PIN rollback)</text>
-    <text x="16" y="84" fill="#0f172a" font-size="10.5">• 3 Real P0/P1 Scenarios + Signed Audit Trail + ConversationRelay Frame Inspector</text>
-    <text x="16" y="104" fill="#be123c" font-size="10.5">• Judge Outbound Pager Trigger (POST /api/page-oncall)</text>
-    <text x="16" y="124" fill="#047857" font-size="10.5">• Built-In Browser Voice + 12-Key DTMF Simulator (exact /ws/relay protocol)</text>
+  <!-- MODULE 6: Dispatch Console & Browser Simulator -->
+  <g transform="translate(32, 428)">
+    <rect width="550" height="154" rx="4" fill="#f4f3ef" stroke="#a7a397" stroke-width="1.4"/>
+    <rect width="550" height="32" rx="4" fill="#b86200"/>
+    <rect y="26" width="550" height="6" fill="#b86200"/>
+    <text x="14" y="21" fill="#ffffff" font-size="12" font-weight="700">06  Anodized Telecom Dispatch Console &amp; Browser Simulator</text>
+    <text x="14" y="57" fill="#17191e" font-size="11">Recessed OLED error-rate oscilloscope (plunges 68.4% to 0.2% on PIN auth)</text>
+    <text x="14" y="78" fill="#494d57" font-size="11">3 selectable P0/P1 outage scenarios, signed audit log &amp; wire frame inspector</text>
+    <text x="14" y="99" fill="#d92d20" font-size="11" font-weight="600">Outbound P0 Pager trigger (POST /api/page-oncall via Twilio Voice)</text>
+    <text x="14" y="120" fill="#0e8a5f" font-size="11" font-weight="600">Tactile 12-key DTMF 2FA switchboard &amp; live /ws/relay voice intercom</text>
   </g>
 
-  <!-- Arrows -->
-  <line x1="261" y1="230" x2="314" y2="230" stroke="#e11d48" stroke-width="2.2" marker-end="url(#aRed)" marker-start="url(#aRed)"/>
-  <text x="263" y="217" fill="#be123c" font-size="9.5">PSTN Voice</text>
-  <text x="268" y="246" fill="#d97706" font-size="9.5">+ DTMF</text>
+  <!-- Signal Connectors -->
+  <line x1="256" y1="234" x2="308" y2="234" stroke="#d92d20" stroke-width="2.2" marker-end="url(#mRed)" marker-start="url(#mRed)"/>
+  <text x="282" y="220" fill="#b42318" font-size="9.5" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">PSTN</text>
+  <text x="282" y="250" fill="#b86200" font-size="9.5" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">+ DTMF</text>
 
-  <line x1="585" y1="190" x2="642" y2="190" stroke="#059669" stroke-width="2.2" marker-end="url(#aGreen)"/>
-  <text x="588" y="176" fill="#047857" font-size="9">setup/prompt</text>
-  <text x="586" y="205" fill="#047857" font-size="9">interrupt/dtmf</text>
+  <line x1="582" y1="194" x2="636" y2="194" stroke="#0e8a5f" stroke-width="2.2" marker-end="url(#mGreen)"/>
+  <text x="609" y="180" fill="#067647" font-size="9" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">prompt</text>
+  <text x="609" y="209" fill="#067647" font-size="9" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">interrupt/dtmf</text>
 
-  <line x1="642" y1="265" x2="585" y2="265" stroke="#d97706" stroke-width="2.2" marker-end="url(#aAmber)"/>
-  <text x="593" y="253" fill="#b45309" font-size="9">text / end</text>
-  <text x="592" y="280" fill="#b45309" font-size="9">language</text>
+  <line x1="636" y1="268" x2="582" y2="268" stroke="#b86200" stroke-width="2.2" marker-end="url(#mAmber)"/>
+  <text x="609" y="256" fill="#93370d" font-size="9" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">text / end</text>
+  <text x="609" y="283" fill="#93370d" font-size="9" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">language</text>
 
-  <line x1="923" y1="235" x2="962" y2="235" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#aBlue)" marker-start="url(#aBlue)"/>
-  <text x="927" y="220" fill="#3730a3" font-size="9">Gemini</text>
-  <text x="927" y="252" fill="#3730a3" font-size="9">+ Tools</text>
+  <line x1="920" y1="234" x2="960" y2="234" stroke="#1b4fd8" stroke-width="2.2" marker-end="url(#mCobalt)" marker-start="url(#mCobalt)"/>
+  <text x="940" y="220" fill="#1b4fd8" font-size="9" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">LLM</text>
+  <text x="940" y="250" fill="#1b4fd8" font-size="9" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">Tools</text>
 
-  <line x1="785" y1="356" x2="785" y2="419" stroke="#4f46e5" stroke-width="2" marker-end="url(#aBlue)" marker-start="url(#aBlue)"/>
+  <line x1="781" y1="362" x2="781" y2="422" stroke="#1b4fd8" stroke-width="2" marker-end="url(#mCobalt)" marker-start="url(#mCobalt)"/>
 
-  <path d="M 648 330 L 615 330 L 615 480 L 591 480" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#aAmber)"/>
-  <text x="598" y="405" fill="#b45309" font-size="9.5" transform="rotate(-90 598 405)">SSE Live</text>
+  <path d="M 642 332 L 610 332 L 610 492 L 588 492" fill="none" stroke="#b86200" stroke-width="2" marker-end="url(#mAmber)"/>
+  <text x="598" y="414" fill="#93370d" font-size="9.5" font-weight="600" font-family="'IBM Plex Mono', Consolas, monospace" transform="rotate(-90 598 414)">SSE Telemetry</text>
 
-  <path d="M 452 425 L 452 353" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#aRed)"/>
-  <text x="460" y="395" fill="#be123c" font-size="9.5">Outbound Page</text>
+  <path d="M 448 428 L 448 360" fill="none" stroke="#d92d20" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#mRed)"/>
+  <text x="458" y="398" fill="#b42318" font-size="9.5" font-weight="600" font-family="'IBM Plex Mono', Consolas, monospace">Outbound Page</text>
 
-  <text x="36" y="622" fill="#64748b" font-size="11">Twilio Voice AI Hackathon 2026–2027 • Track 1: The Voice AI Agent • Open Source (MIT License)</text>
-  <text x="960" y="622" fill="#4f46e5" font-size="11">Python 3.12 + FastAPI</text>
+  <!-- Footer Rail -->
+  <line x1="32" y1="612" x2="1168" y2="612" stroke="#c6c3b9" stroke-width="1"/>
+  <text x="32" y="636" fill="#494d57" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace">Twilio Voice AI Hackathon 2026–2027  |  Track 1: The Voice AI Agent  |  MIT License</text>
+  <text x="1168" y="636" fill="#1b4fd8" font-size="11" font-weight="600" text-anchor="end" font-family="'IBM Plex Mono', Consolas, monospace">relayops-voice-commander.onrender.com</text>
 </svg>
