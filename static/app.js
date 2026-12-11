@@ -14,6 +14,7 @@ const el = {
   chartStatusText: document.getElementById('chartStatusText'),
   chartAreaPath: document.getElementById('chartAreaPath'),
   chartLinePath: document.getElementById('chartLinePath'),
+  chartDot: document.getElementById('chartDot'),
   serviceGrid: document.getElementById('serviceGrid'),
   logBox: document.getElementById('logBox'),
   postmortemBox: document.getElementById('postmortemBox'),
@@ -23,9 +24,12 @@ const el = {
   pinGateText: document.getElementById('pinGateText'),
   transcriptBox: document.getElementById('transcriptBox'),
   btnToggleAudio: document.getElementById('btnToggleAudio'),
+  audioLabel: document.getElementById('audioLabel'),
   btnReopenIncident: document.getElementById('btnReopenIncident'),
   btnConnect: document.getElementById('btnConnect'),
+  connectLabel: document.getElementById('connectLabel'),
   btnMic: document.getElementById('btnMic'),
+  micLabel: document.getElementById('micLabel'),
   btnInterrupt: document.getElementById('btnInterrupt'),
   promptForm: document.getElementById('promptForm'),
   promptInput: document.getElementById('promptInput'),
@@ -70,6 +74,11 @@ function esc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+function formatHotline(num) {
+  const m = String(num || '').match(/^\+1(\d{3})(\d{3})(\d{4})$/);
+  return m ? `+1 (${m[1]}) ${m[2]}-${m[3]}` : num;
+}
+
 function playTone(digit) {
   if (!audioEnabled || !DTMF_FREQS[digit]) return;
   try {
@@ -112,21 +121,28 @@ function interruptSpeech() {
 
 function renderChart(series, resolved) {
   if (!series || series.length < 2) return;
-  const w = 320;
-  const h = 95;
+  const w = 360;
+  const h = 108;
   const maxErr = 85;
   const pts = series.map((p, i) => {
     const x = (i / (series.length - 1)) * w;
-    const y = h - Math.min(1, Math.max(0.02, p.err / maxErr)) * (h - 10) - 4;
+    const y = h - Math.min(1, Math.max(0.02, p.err / maxErr)) * (h - 14) - 6;
     return [x.toFixed(1), y.toFixed(1)];
   });
   const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
   const areaD = `${lineD} L ${w} ${h} L 0 ${h} Z`;
+  const strokeColor = resolved ? '#12b76a' : '#f04438';
   el.chartLinePath.setAttribute('d', lineD);
   el.chartAreaPath.setAttribute('d', areaD);
-  el.chartLinePath.setAttribute('stroke', resolved ? '#059669' : '#ef4444');
+  el.chartLinePath.setAttribute('stroke', strokeColor);
   el.chartAreaPath.setAttribute('fill', resolved ? 'url(#okArea)' : 'url(#errArea)');
-  el.chartStatusText.textContent = resolved ? 'HEALTHY (0.2%)' : 'ELEVATED 5XX';
+  if (el.chartDot) {
+    const last = pts[pts.length - 1];
+    el.chartDot.setAttribute('cx', last[0]);
+    el.chartDot.setAttribute('cy', last[1]);
+    el.chartDot.setAttribute('fill', strokeColor);
+  }
+  el.chartStatusText.textContent = resolved ? 'NOMINAL (0.2%)' : 'ELEVATED 5XX';
   el.chartStatusText.className = `chart-legend ${resolved ? 'ok' : ''}`;
 }
 
@@ -136,11 +152,11 @@ function renderState(st) {
 
   el.incidentDot.className = `status-dot ${resolved ? '' : 'alert'}`;
   el.severityPill.textContent = `${st.severity} ${st.status} · ${st.incidentId}`;
-  el.severityPill.className = `pill ${resolved ? 'pill-ok' : 'pill-danger'}`;
+  el.severityPill.className = `plate ${resolved ? 'plate-ok' : 'plate-danger'}`;
   el.langPill.textContent = `LANG: ${(st.language || 'en-US').toUpperCase()}`;
 
   el.scenarioSelect.value = st.scenarioKey;
-  el.incidentBanner.className = `incident-banner ${resolved ? 'resolved' : ''}`;
+  el.incidentBanner.className = `incident-heading ${resolved ? 'resolved' : ''}`;
   el.incTitle.textContent = st.title;
   el.incMeta.textContent = `${st.service} · ${st.currentVersion} (stable: ${st.stableVersion}) · ${st.region} · ${st.replicas} pods`;
 
@@ -246,12 +262,12 @@ function connectSse() {
   es.addEventListener('transcript', (e) => appendTranscript(JSON.parse(e.data)));
   es.addEventListener('barge_in', (e) => {
     const d = JSON.parse(e.data);
-    appendTranscript({ isEvent: true, text: `⚡ BARGE-IN INTERRUPT — LLM context pruned at: "${d.utteranceUntilInterrupt}"` });
+    appendTranscript({ isEvent: true, text: `[BARGE-IN] Context pruned at: "${d.utteranceUntilInterrupt}"` });
   });
   es.addEventListener('dtmf', (e) => {
     const d = JSON.parse(e.data);
     if (d.result?.action !== 'BUFFER_DIGIT') {
-      appendTranscript({ isEvent: true, text: `☎️ DTMF [${d.digit}] → ${d.result?.action}` });
+      appendTranscript({ isEvent: true, text: `[DTMF ${d.digit}] Action: ${d.result?.action}` });
       void refreshAudit();
     }
   });
@@ -267,7 +283,11 @@ function connectSse() {
 }
 
 function setConnectedUi(connected) {
-  el.btnConnect.textContent = connected ? 'HANG UP CALL' : 'ANSWER ON-CALL PAGE';
+  if (el.connectLabel) {
+    el.connectLabel.textContent = connected ? 'Hang Up Call' : 'Answer On-Call Page';
+  } else {
+    el.btnConnect.textContent = connected ? 'Hang Up Call' : 'Answer On-Call Page';
+  }
   el.btnConnect.classList.toggle('connected', connected);
   el.btnMic.disabled = !connected;
   el.btnInterrupt.disabled = !connected;
@@ -334,7 +354,7 @@ function sendPrompt(text) {
 function sendDtmf(digit) {
   playTone(digit);
   if (!ws || ws.readyState !== 1) {
-    appendTranscript({ isEvent: true, text: 'Click ANSWER ON-CALL PAGE first to send DTMF PIN tones over /ws/relay!' });
+    appendTranscript({ isEvent: true, text: '[KEYPAD] Select Answer On-Call Page first to transmit DTMF tones over /ws/relay.' });
     return;
   }
   if (isSpeaking) interruptSpeech();
@@ -350,7 +370,7 @@ function initMic() {
   recognition.onstart = () => {
     isListening = true;
     recognition.lang = currentLang;
-    el.btnMic.textContent = 'LISTENING...';
+    if (el.micLabel) el.micLabel.textContent = 'Listening...';
     el.btnMic.classList.add('listening');
     if (isSpeaking && ws) {
       ws.send(JSON.stringify({ type: 'interrupt', utteranceUntilInterrupt: interruptSpeech() }));
@@ -362,7 +382,7 @@ function initMic() {
   };
   recognition.onend = () => {
     isListening = false;
-    el.btnMic.textContent = 'CLICK TO SPEAK';
+    if (el.micLabel) el.micLabel.textContent = 'Push to Speak';
     el.btnMic.classList.remove('listening');
   };
 }
@@ -389,7 +409,11 @@ el.keypadGrid.addEventListener('click', (e) => {
 });
 el.btnToggleAudio.addEventListener('click', () => {
   audioEnabled = !audioEnabled;
-  el.btnToggleAudio.textContent = `AUDIO: ${audioEnabled ? 'ON' : 'OFF'}`;
+  if (el.audioLabel) {
+    el.audioLabel.textContent = `Audio: ${audioEnabled ? 'On' : 'Off'}`;
+  } else {
+    el.btnToggleAudio.textContent = `Audio: ${audioEnabled ? 'On' : 'Off'}`;
+  }
   if (!audioEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
 });
 el.scenarioSelect.addEventListener('change', async () => {
@@ -399,7 +423,7 @@ el.scenarioSelect.addEventListener('change', async () => {
     body: JSON.stringify({ scenario: el.scenarioSelect.value }),
   }).then((r) => r.json());
   renderState(res.state);
-  appendTranscript({ isEvent: true, text: `🚨 NEW INCIDENT OPENED: ${res.state.incidentId} — ${res.state.title}` });
+  appendTranscript({ isEvent: true, text: `[INCIDENT] Opened ${res.state.incidentId}: ${res.state.title}` });
 });
 el.btnReopenIncident.addEventListener('click', async () => {
   const res = await fetch('/api/incidents/trigger', {
@@ -408,7 +432,7 @@ el.btnReopenIncident.addEventListener('click', async () => {
     body: JSON.stringify({ scenario: el.scenarioSelect.value }),
   }).then((r) => r.json());
   renderState(res.state);
-  appendTranscript({ isEvent: true, text: `🚨 RE-TRIGGERED ${res.state.incidentId} (${res.state.severity}) for fresh demo!` });
+  appendTranscript({ isEvent: true, text: `[INCIDENT] Re-triggered ${res.state.incidentId} (${res.state.severity}) for fresh test.` });
 });
 el.pagerForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -422,7 +446,7 @@ el.pagerForm.addEventListener('submit', async (e) => {
     });
     const d = await res.json();
     if (!res.ok || !d.ok) throw new Error(d.error || 'Call failed');
-    el.pagerMsg.textContent = `Page placed! CallSid: ${d.callSid}`;
+    el.pagerMsg.textContent = `Page placed. CallSid: ${d.callSid}`;
   } catch (err) {
     el.pagerMsg.textContent = err.message;
     el.pagerMsg.classList.add('error');
@@ -441,13 +465,20 @@ el.btnOpenGuide.addEventListener('click', async () => {
 });
 el.btnCloseGuide.addEventListener('click', () => el.guideModal.classList.add('hidden'));
 el.guideModal.addEventListener('click', (e) => { if (e.target === el.guideModal) el.guideModal.classList.add('hidden'); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !el.guideModal.classList.contains('hidden')) {
+    el.guideModal.classList.add('hidden');
+  }
+});
 
 async function boot() {
   initMic();
   connectSse();
   const status = await fetch('/api/status').then((r) => r.json());
   el.aiPill.textContent = status.geminiEnabled ? `AI: ${status.geminiModel.toUpperCase()}` : 'AI: SMART FALLBACK';
-  el.hotlinePill.textContent = status.twilioPhoneNumber ? `HOTLINE: ${status.twilioPhoneNumber}` : 'PAGER: SIMULATOR READY';
+  el.hotlinePill.textContent = status.twilioPhoneNumber
+    ? `HOTLINE: ${formatHotline(status.twilioPhoneNumber)}`
+    : 'PAGER: SIMULATOR READY';
   renderState(status.state);
   renderAudit(status.audit);
 }

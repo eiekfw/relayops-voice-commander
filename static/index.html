@@ -3,237 +3,336 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RelayOps — Hands-Free Autonomous Voice Incident Commander</title>
+  <title>RelayOps — Voice Incident Dispatch Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="status-dot alert" id="incidentDot"></div>
-      <div>
-        <div class="brand-title">RelayOps <span class="divider">/</span> Voice Incident Commander</div>
-        <div class="brand-sub">TWILIO CONVERSATIONRELAY &times; GEMINI 3.5 &times; DTMF PIN-GATED SRE AUTOMATION</div>
+  <!-- TOP ANODIZED DISPATCH RAIL -->
+  <header class="console-rail">
+    <div class="rail-brand">
+      <span class="status-dot alert" id="incidentDot" aria-hidden="true"></span>
+      <div class="brand-lockup">
+        <div class="brand-title">RelayOps</div>
+        <div class="brand-sub">Dispatch Console</div>
       </div>
     </div>
 
-    <div class="topbar-pills">
-      <span class="pill pill-danger" id="severityPill">P0 ACTIVE · INC-4092</span>
-      <span class="pill pill-lang" id="langPill">LANG: EN-US</span>
-      <span class="pill" id="aiPill">AI: CHECKING...</span>
-      <span class="pill pill-twilio" id="hotlinePill">PAGER: SIMULATOR READY</span>
-      <button class="btn btn-sm btn-outline" id="btnOpenGuide">TWIML &amp; JUDGE GUIDE</button>
-    </div>
-  </header>
-
-  <main class="warroom-grid">
-    <!-- LEFT COLUMN: PRODUCTION INCIDENT TELEMETRY -->
-    <section class="card">
-      <div class="card-head">
-        <h2>PRODUCTION INCIDENT TELEMETRY</h2>
+    <div class="rail-controls">
+      <label class="scenario-wrap" for="scenarioSelect">
+        <span class="sr-only">Select incident scenario</span>
         <select id="scenarioSelect" class="scenario-select" aria-label="Select Incident Scenario">
           <option value="checkout_502">INC-4092 · Checkout 502 (P0)</option>
           <option value="auth_jwt_drift">INC-4105 · Auth JWT 401 (P0)</option>
-          <option value="search_db_lag">INC-4118 · Search DB Lag (P1)</option>
+          <option value="search_db_lag">INC-4118 · Search Lag (P1)</option>
         </select>
+      </label>
+
+      <div class="rail-readouts">
+        <span class="plate plate-danger" id="severityPill">P0 ACTIVE · INC-4092</span>
+        <span class="plate plate-lang" id="langPill">LANG: EN-US</span>
+        <span class="plate" id="aiPill">AI: CHECKING</span>
+        <span class="plate plate-hotline" id="hotlinePill">PAGER: SIMULATOR READY</span>
       </div>
 
-      <div class="incident-banner" id="incidentBanner">
-        <div class="inc-title" id="incTitle">Checkout Payment Gateway 502 Spike</div>
-        <div class="inc-meta" id="incMeta">checkout-api · v4.18.2 (stable: v4.18.1) · us-west-2 · 4 pods</div>
-      </div>
+      <button type="button" class="hw-btn hw-btn-ghost" id="btnOpenGuide">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>TwiML &amp; Guide</span>
+      </button>
+    </div>
+  </header>
 
-      <div class="kpi-row">
-        <div class="kpi-box">
-          <span class="kpi-label">5XX ERROR RATE</span>
-          <strong class="kpi-val danger" id="kpiErr">68.4%</strong>
-        </div>
-        <div class="kpi-box">
-          <span class="kpi-label">p99 LATENCY</span>
-          <strong class="kpi-val warn" id="kpiP99">2840 ms</strong>
-        </div>
-        <div class="kpi-box">
-          <span class="kpi-label">REVENUE BURN</span>
-          <strong class="kpi-val danger" id="kpiBurn">$11.4k/m</strong>
-        </div>
-      </div>
-
-      <div class="chart-wrap">
-        <div class="chart-head">
-          <span>LIVE ERROR RATE TELEMETRY (4S INTERVAL)</span>
-          <span class="chart-legend" id="chartStatusText">DEGRADED</span>
-        </div>
-        <svg class="spark-svg" viewBox="0 0 320 100" preserveAspectRatio="none" aria-label="Live Error Rate Chart">
-          <defs>
-            <linearGradient id="errArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#ef4444" stop-opacity="0.35" />
-              <stop offset="100%" stop-color="#ef4444" stop-opacity="0.02" />
-            </linearGradient>
-            <linearGradient id="okArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#10b981" stop-opacity="0.32" />
-              <stop offset="100%" stop-color="#10b981" stop-opacity="0.02" />
-            </linearGradient>
-          </defs>
-          <line x1="0" y1="25" x2="320" y2="25" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="0.8" />
-          <line x1="0" y1="55" x2="320" y2="55" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="0.8" />
-          <line x1="0" y1="85" x2="320" y2="85" stroke="#cbd5e1" stroke-width="0.8" />
-          <path id="chartAreaPath" d="" fill="url(#errArea)" />
-          <path id="chartLinePath" d="" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linejoin="round" />
-        </svg>
-      </div>
-
-      <div class="section-block">
-        <h3>SERVICE DEPENDENCY HEALTH</h3>
-        <div class="svc-grid" id="serviceGrid"></div>
-      </div>
-
-      <div class="section-block">
-        <h3>LIVE PRODUCTION ERROR LOGS</h3>
-        <pre class="log-box" id="logBox"></pre>
-      </div>
-
-      <div class="section-block postmortem-box hidden" id="postmortemBox">
-        <div class="pm-head">
-          <h3>AUTO-GENERATED POSTMORTEM</h3>
-          <span class="badge-ok" id="pmMttr">MTTR</span>
-        </div>
-        <div class="pm-body" id="pmBody"></div>
-      </div>
-    </section>
-
-    <!-- CENTER COLUMN: LIVE VOICE COMMANDER & PIN-GATED KEYPAD -->
-    <section class="card comms-card">
-      <div class="card-head">
-        <h2>HANDS-FREE VOICE INCIDENT COMMAND</h2>
-        <div class="head-btns">
-          <button class="btn btn-sm btn-outline" id="btnToggleAudio">AUDIO: ON</button>
-          <button class="btn btn-sm btn-danger-outline" id="btnReopenIncident">RE-TRIGGER P0</button>
-        </div>
-      </div>
-
-      <div class="pin-gate-banner hidden" id="pinGateBanner">
-        <div>
-          <strong>🔐 2FA CHANGE GATE ARMED:</strong>
-          <span id="pinGateText">Rollback armed — punch 7319# on keypad to authorize</span>
-        </div>
-        <span class="pin-chip">DEMO PIN: 7319#</span>
-      </div>
-
-      <div class="transcript-box" id="transcriptBox">
-        <div class="sys-note">
-          Click <strong>ANSWER ON-CALL PAGE</strong> below to talk hands-free with RelayOps over <code>/ws/relay</code> (exact Twilio ConversationRelay protocol), ask for root cause/logs, interrupt mid-sentence, arm a rollback, and confirm with <strong>PIN <code>7319#</code></strong>!
-        </div>
-      </div>
-
-      <div class="sim-controls">
-        <div class="btn-row-3">
-          <button class="btn btn-primary" id="btnConnect">ANSWER ON-CALL PAGE</button>
-          <button class="btn btn-amber" id="btnMic" disabled>CLICK TO SPEAK</button>
-          <button class="btn btn-danger" id="btnInterrupt" disabled>BARGE-IN INTERRUPT</button>
+  <!-- ASYMMETRIC TWO-BAY HARDWARE DISPATCH DECK -->
+  <main class="console-deck">
+    <!-- LEFT PRIMARY BAY: TELEMETRY OSCILLOSCOPE + VOICE INTERCOM + LOGS -->
+    <div class="deck-primary">
+      <!-- MODULE 1: INCIDENT TELEMETRY OSCILLOSCOPE -->
+      <section class="panel module-telemetry" aria-label="Production Incident Telemetry">
+        <div class="panel-head">
+          <div class="incident-heading" id="incidentBanner">
+            <h1 class="inc-title" id="incTitle">Checkout Payment Gateway 502 Spike</h1>
+            <div class="inc-meta" id="incMeta">checkout-api · v4.18.2 (stable: v4.18.1) · us-west-2 · 4 pods</div>
+          </div>
+          <button type="button" class="hw-btn hw-btn-danger-outline" id="btnReopenIncident">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Re-trigger P0</span>
+          </button>
         </div>
 
-        <form class="prompt-form" id="promptForm">
-          <input
-            type="text"
-            id="promptInput"
-            placeholder="Speak or type: 'What is blowing up?' or 'Roll back checkout-api to v4.18.1!'"
-            disabled
-          />
-          <button type="submit" class="btn btn-secondary" id="btnSend" disabled>SEND VOICE</button>
-        </form>
-
-        <div class="keypad-panel">
-          <div class="keypad-meta">
-            <div class="kp-title">PHONE KEYPAD (DTMF 2FA GATE)</div>
-            <div class="kp-screen" id="dtmfScreen">PIN READY</div>
-            <div class="kp-legend">
-              <div><code>7319#</code> Authorize Armed Rollback / Scale</div>
-              <div><code>*</code> Cycle Live Language: EN &rarr; 繁中 &rarr; 日本語</div>
-              <div><code>0</code> Instant Executive Incident Brief</div>
+        <!-- RECESSED OLED INSTRUMENT WELL -->
+        <div class="oled-well">
+          <div class="oled-kpis">
+            <div class="kpi-cell">
+              <span class="kpi-label">5xx Error Rate</span>
+              <strong class="kpi-val danger" id="kpiErr">68.4%</strong>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">p99 Latency</span>
+              <strong class="kpi-val warn" id="kpiP99">2840 ms</strong>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Revenue Burn</span>
+              <strong class="kpi-val danger" id="kpiBurn">$11.4k/m</strong>
             </div>
           </div>
 
-          <div class="keypad-grid" id="keypadGrid">
-            <button type="button" class="kp-key" data-digit="1">1</button>
-            <button type="button" class="kp-key" data-digit="2">2<span>ABC</span></button>
-            <button type="button" class="kp-key" data-digit="3">3<span>DEF</span></button>
-            <button type="button" class="kp-key" data-digit="4">4<span>GHI</span></button>
-            <button type="button" class="kp-key" data-digit="5">5<span>JKL</span></button>
-            <button type="button" class="kp-key" data-digit="6">6<span>MNO</span></button>
-            <button type="button" class="kp-key" data-digit="7">7<span>PQRS</span></button>
-            <button type="button" class="kp-key" data-digit="8">8<span>TUV</span></button>
-            <button type="button" class="kp-key" data-digit="9">9<span>WXYZ</span></button>
-            <button type="button" class="kp-key kp-accent" data-digit="*">*<span>LANG</span></button>
-            <button type="button" class="kp-key" data-digit="0">0<span>BRIEF</span></button>
-            <button type="button" class="kp-key kp-accent" data-digit="#">#<span>AUTH</span></button>
+          <div class="oled-scope">
+            <div class="scope-head">
+              <span class="scope-title">Live Error Telemetry (4s)</span>
+              <span class="chart-legend" id="chartStatusText">ELEVATED 5XX</span>
+            </div>
+            <svg class="spark-svg" viewBox="0 0 360 112" preserveAspectRatio="none" role="img" aria-label="Live Error Rate Oscilloscope Chart">
+              <defs>
+                <linearGradient id="errArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f04438" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#f04438" stop-opacity="0.01" />
+                </linearGradient>
+                <linearGradient id="okArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#12b76a" stop-opacity="0.32" />
+                  <stop offset="100%" stop-color="#12b76a" stop-opacity="0.01" />
+                </linearGradient>
+              </defs>
+              <!-- Oscilloscope Graticule -->
+              <line x1="0" y1="22" x2="360" y2="22" stroke="#262c36" stroke-width="1" />
+              <line x1="0" y1="54" x2="360" y2="54" stroke="#39282b" stroke-dasharray="4 4" stroke-width="1" />
+              <line x1="0" y1="86" x2="360" y2="86" stroke="#262c36" stroke-width="1" />
+              <line x1="90" y1="0" x2="90" y2="112" stroke="#1e232b" stroke-width="1" />
+              <line x1="180" y1="0" x2="180" y2="112" stroke="#1e232b" stroke-width="1" />
+              <line x1="270" y1="0" x2="270" y2="112" stroke="#1e232b" stroke-width="1" />
+              <path id="chartAreaPath" d="" fill="url(#errArea)" />
+              <path id="chartLinePath" d="" fill="none" stroke="#f04438" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+              <circle id="chartDot" cx="360" cy="24" r="3.6" fill="#f04438" stroke="#14171b" stroke-width="1.5" />
+            </svg>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- RIGHT COLUMN: JUDGE OUTBOUND PAGER, AUDIT TRAIL & RELAY FRAMES -->
-    <section class="card">
-      <div class="card-head">
-        <h2>JUDGE OUTBOUND PAGER</h2>
-        <span class="badge-twilio">TWILIO VOICE API</span>
-      </div>
-
-      <form class="pager-form" id="pagerForm">
-        <p class="helper-text">
-          Enter any E.164 phone number to receive a live P0 incident call from RelayOps via Twilio ConversationRelay.
-        </p>
-        <div class="input-pair">
-          <input type="tel" id="pagePhone" placeholder="+14155551234" required />
-          <input type="text" id="pageName" placeholder="Engineer name" />
+        <!-- SERVICE DEPENDENCY LED BUS -->
+        <div class="svc-strip">
+          <span class="strip-label">Dependencies</span>
+          <div class="svc-grid" id="serviceGrid"></div>
         </div>
-        <button type="submit" class="btn btn-twilio" id="btnPagePhone">PAGE MY PHONE NOW</button>
-        <div class="pager-msg" id="pagerMsg"></div>
-      </form>
 
-      <div class="stats-bar">
-        <div><span>BARGE-INS</span><strong id="stBarge">0</strong></div>
-        <div><span>PIN AUTH</span><strong id="stPins">0</strong></div>
-        <div><span>TOOLS</span><strong id="stTools">0</strong></div>
-        <div><span>LANG SW</span><strong id="stLangs">0</strong></div>
-      </div>
+        <!-- AUTO-GENERATED POSTMORTEM SLIP -->
+        <div class="postmortem-box hidden" id="postmortemBox">
+          <div class="pm-head">
+            <div class="pm-title-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <h2>Auto-Generated Postmortem</h2>
+            </div>
+            <span class="badge-ok" id="pmMttr">MTTR</span>
+          </div>
+          <div class="pm-body" id="pmBody"></div>
+        </div>
+      </section>
 
-      <div class="section-block">
-        <h3>CHANGE-CONTROL AUDIT LOG (SQLITE)</h3>
+      <!-- MODULE 2: HANDS-FREE VOICE INTERCOM -->
+      <section class="panel module-intercom" aria-label="Hands-Free Voice Intercom">
+        <div class="panel-head">
+          <div class="panel-title-group">
+            <h2>Voice Intercom</h2>
+            <span class="panel-subtitle">ConversationRelay bidirectional stream</span>
+          </div>
+          <button type="button" class="hw-btn hw-btn-ghost" id="btnToggleAudio">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span id="audioLabel">Audio: On</span>
+          </button>
+        </div>
+
+        <!-- GUARDED 2FA SAFETY GATE -->
+        <div class="pin-gate-banner hidden" id="pinGateBanner" role="alert">
+          <div class="pin-gate-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            <div>
+              <div class="pin-gate-heading">2FA Change Gate Armed</div>
+              <div class="pin-gate-detail" id="pinGateText">Rollback armed — punch 7319# on keypad to authorize</div>
+            </div>
+          </div>
+          <span class="pin-chip">PIN 7319#</span>
+        </div>
+
+        <!-- LIVE TRANSCRIPT STREAM -->
+        <div class="transcript-box" id="transcriptBox" aria-live="polite">
+          <div class="sys-note">
+            Select <strong>Answer On-Call Page</strong> to open a live <code>/ws/relay</code> session, ask for root cause or logs, interrupt mid-sentence, arm a rollback, and authorize via keypad PIN <code>7319#</code>.
+          </div>
+        </div>
+
+        <!-- INTERCOM HARDWARE CONTROLS -->
+        <div class="sim-controls">
+          <div class="btn-row-3">
+            <button type="button" class="hw-btn hw-btn-primary" id="btnConnect">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span id="connectLabel">Answer On-Call Page</span>
+            </button>
+            <button type="button" class="hw-btn hw-btn-amber" id="btnMic" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              <span id="micLabel">Push to Speak</span>
+            </button>
+            <button type="button" class="hw-btn hw-btn-danger" id="btnInterrupt" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+              <span>Barge-In Interrupt</span>
+            </button>
+          </div>
+
+          <form class="prompt-form" id="promptForm">
+            <label for="promptInput" class="sr-only">Speak or type voice command</label>
+            <input
+              type="text"
+              id="promptInput"
+              placeholder="Ask RelayOps: 'Give me the root cause in one line' or 'Roll back checkout-api to v4.18.1'"
+              disabled
+            />
+            <button type="submit" class="hw-btn hw-btn-ink" id="btnSend" disabled>Send Voice</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- MODULE 3: LIVE PRODUCTION ERROR LOGS -->
+      <section class="panel module-logs" aria-label="Live Production Error Logs">
+        <div class="panel-head compact">
+          <h2>Production Error Stream</h2>
+          <span class="mono-tag">stderr · tail -f</span>
+        </div>
+        <pre class="log-box" id="logBox"></pre>
+      </section>
+    </div>
+
+    <!-- RIGHT HARDWARE RACK: DTMF SWITCHBOARD + OUTBOUND PAGER + AUDIT + RELAY FRAMES -->
+    <div class="deck-rack">
+      <!-- MODULE A: TACTILE DTMF 2FA KEYPAD -->
+      <section class="panel module-keypad" aria-label="DTMF 2FA Safety Keypad">
+        <div class="panel-head compact">
+          <div class="panel-title-group">
+            <h2>DTMF 2FA Keypad</h2>
+            <span class="panel-subtitle">Hardware authorization &amp; language switch</span>
+          </div>
+          <div class="kp-screen" id="dtmfScreen" aria-live="polite">PIN READY</div>
+        </div>
+
+        <div class="keypad-layout">
+          <div class="keypad-grid" id="keypadGrid" role="group" aria-label="Telephone DTMF Keypad">
+            <button type="button" class="kp-key" data-digit="1"><strong>1</strong><span>&nbsp;</span></button>
+            <button type="button" class="kp-key" data-digit="2"><strong>2</strong><span>ABC</span></button>
+            <button type="button" class="kp-key" data-digit="3"><strong>3</strong><span>DEF</span></button>
+            <button type="button" class="kp-key" data-digit="4"><strong>4</strong><span>GHI</span></button>
+            <button type="button" class="kp-key" data-digit="5"><strong>5</strong><span>JKL</span></button>
+            <button type="button" class="kp-key" data-digit="6"><strong>6</strong><span>MNO</span></button>
+            <button type="button" class="kp-key" data-digit="7"><strong>7</strong><span>PQRS</span></button>
+            <button type="button" class="kp-key" data-digit="8"><strong>8</strong><span>TUV</span></button>
+            <button type="button" class="kp-key" data-digit="9"><strong>9</strong><span>WXYZ</span></button>
+            <button type="button" class="kp-key kp-fn" data-digit="*"><strong>*</strong><span>LANG</span></button>
+            <button type="button" class="kp-key" data-digit="0"><strong>0</strong><span>BRIEF</span></button>
+            <button type="button" class="kp-key kp-auth" data-digit="#"><strong>#</strong><span>AUTH</span></button>
+          </div>
+
+          <div class="kp-legend">
+            <div class="kp-legend-row">
+              <kbd>7319#</kbd>
+              <span>Authorize armed rollback or scale</span>
+            </div>
+            <div class="kp-legend-row">
+              <kbd>*</kbd>
+              <span>Switch voice: EN · 繁中 · 日本語</span>
+            </div>
+            <div class="kp-legend-row">
+              <kbd>0</kbd>
+              <span>Read executive incident summary</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE B: JUDGE OUTBOUND PAGER -->
+      <section class="panel module-pager" aria-label="Judge Outbound Pager">
+        <div class="panel-head compact">
+          <div class="panel-title-group">
+            <h2>Outbound P0 Pager</h2>
+            <span class="panel-subtitle">Direct PSTN dispatch via Twilio Voice</span>
+          </div>
+          <span class="mono-tag tag-red">TWILIO PSTN</span>
+        </div>
+
+        <form class="pager-form" id="pagerForm">
+          <div class="input-pair">
+            <div class="field">
+              <label for="pagePhone">Phone (E.164)</label>
+              <input type="tel" id="pagePhone" placeholder="+14155551234" required />
+            </div>
+            <div class="field">
+              <label for="pageName">On-Call Engineer</label>
+              <input type="text" id="pageName" placeholder="Optional name" />
+            </div>
+          </div>
+          <button type="submit" class="hw-btn hw-btn-twilio" id="btnPagePhone">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+            <span>Page My Phone Now</span>
+          </button>
+          <div class="pager-msg" id="pagerMsg" aria-live="polite"></div>
+        </form>
+
+        <!-- TELEMETRY COUNTERS -->
+        <div class="stats-bar" aria-label="Session telemetry counters">
+          <div class="stat-cell"><span>Barge-ins</span><strong id="stBarge">0</strong></div>
+          <div class="stat-cell"><span>PIN Auth</span><strong id="stPins">0</strong></div>
+          <div class="stat-cell"><span>Tools</span><strong id="stTools">0</strong></div>
+          <div class="stat-cell"><span>Lang Sw</span><strong id="stLangs">0</strong></div>
+        </div>
+      </section>
+
+      <!-- MODULE C: SIGNED CHANGE-CONTROL AUDIT LOG -->
+      <section class="panel module-audit" aria-label="Signed Change-Control Audit Log">
+        <div class="panel-head compact">
+          <h2>Change-Control Audit Log</h2>
+          <span class="mono-tag">SQLite · Signed</span>
+        </div>
         <div class="audit-list" id="auditList"></div>
-      </div>
+      </section>
 
-      <div class="card-head sub-head">
-        <h2>CONVERSATIONRELAY FRAMES</h2>
-        <button class="btn btn-sm btn-outline" id="btnClearFrames">CLEAR</button>
-      </div>
-      <div class="frame-log" id="frameLog">
-        <div class="frame-empty">Live Twilio ConversationRelay JSON frames (setup, prompt, interrupt, dtmf, text, language) appear here in real time.</div>
-      </div>
-    </section>
+      <!-- MODULE D: CONVERSATIONRELAY PROTOCOL INSPECTOR -->
+      <section class="panel module-frames" aria-label="ConversationRelay Frame Inspector">
+        <div class="panel-head compact">
+          <div class="panel-title-group">
+            <h2>ConversationRelay Frames</h2>
+            <span class="panel-subtitle">Live WebSocket JSON wire log</span>
+          </div>
+          <button type="button" class="hw-btn hw-btn-ghost hw-btn-xs" id="btnClearFrames">Clear</button>
+        </div>
+        <div class="frame-log" id="frameLog">
+          <div class="frame-empty">Live Twilio ConversationRelay JSON frames (setup, prompt, interrupt, dtmf, text, language) stream here in real time.</div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <div class="modal-backdrop hidden" id="guideModal" role="dialog" aria-modal="true">
+  <!-- ARCHITECTURE & JUDGE WALKTHROUGH MODAL -->
+  <div class="modal-backdrop hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
     <div class="modal-card">
-      <div class="card-head">
-        <h2>RELAYOPS — TWILIO ARCHITECTURE &amp; JUDGE QUICK TEST</h2>
-        <button class="btn btn-sm btn-outline" id="btnCloseGuide">CLOSE</button>
+      <div class="panel-head">
+        <div>
+          <h2 id="guideTitle">RelayOps Architecture &amp; Judge Walkthrough</h2>
+          <span class="panel-subtitle">Live Twilio ConversationRelay XML &amp; 60-second verification script</span>
+        </div>
+        <button type="button" class="hw-btn hw-btn-ghost" id="btnCloseGuide">Close</button>
       </div>
       <div class="modal-cols">
-        <div>
-          <h3>60-SECOND JUDGE WALKTHROUGH</h3>
+        <div class="modal-col">
+          <h3>60-Second Verification</h3>
           <ol class="guide-steps">
-            <li><strong>Answer Live Page</strong>: Dial the Twilio hotline, enter your phone in <em>Judge Outbound Pager</em>, or click <strong>ANSWER ON-CALL PAGE</strong> in-browser.</li>
-            <li><strong>Diagnose Hands-Free</strong>: Ask <em>"What is blowing up right now?"</em> — Gemini calls <code>get_incident_diagnostics</code> + <code>query_error_logs</code> live.</li>
-            <li><strong>Test Barge-In Interrupt</strong>: Interrupt RelayOps mid-sentence and say <em>"Stop, roll back checkout-api to v4.18.1!"</em></li>
-            <li><strong>2FA DTMF PIN Gate</strong>: RelayOps arms the rollback and refuses to mutate production until you punch <strong><code>7319#</code></strong> on your phone keypad. Watch the error-rate chart drop from <strong>68% &rarr; 0.2%</strong> and auto-generate the SQLite Postmortem!</li>
-            <li><strong>Global On-Call Multilingual Switch</strong>: Press <strong><code>*</code></strong> on the keypad to switch live TTS/STT between English, Traditional Chinese, and Japanese mid-call via ConversationRelay <code>language</code> frames.</li>
+            <li><strong>Connect a live call</strong>: Dial the hotline in the top bar, trigger <em>Outbound P0 Pager</em> to your phone, or press <strong>Answer On-Call Page</strong> in-browser.</li>
+            <li><strong>Diagnose hands-free</strong>: Ask <em>"What is blowing up right now?"</em> — Gemini runs <code>get_incident_diagnostics</code> and <code>query_error_logs</code> live.</li>
+            <li><strong>Interrupt mid-sentence</strong>: Cut RelayOps off and say <em>"Stop, roll back checkout-api to v4.18.1."</em></li>
+            <li><strong>Clear the 2FA PIN gate</strong>: RelayOps refuses to mutate production until you punch <code>7319#</code> on your phone keypad. Watch the oscilloscope drop from <strong>68.4% to 0.2%</strong> and generate the SQLite Postmortem.</li>
+            <li><strong>Switch languages live</strong>: Press <code>*</code> anytime to cycle TTS and STT across English, Traditional Chinese, and Japanese via <code>language</code> frames.</li>
           </ol>
-          <h3 style="margin-top:12px;">WEBHOOK ALERT TRIGGER (CURL)</h3>
+          <h3 class="mt-sm">External Alert Webhook (PagerDuty / Datadog)</h3>
           <pre class="code-box" id="curlSample">POST /api/webhooks/alert
 {"scenario": "auth_jwt_drift"}</pre>
         </div>
-        <div>
-          <h3>LIVE TWIML FROM <code>POST /twiml</code></h3>
-          <pre class="code-box" id="twimlBox">Loading TwiML...</pre>
+        <div class="modal-col">
+          <h3>Live TwiML from <code>POST /twiml</code></h3>
+          <pre class="code-box twiml-box" id="twimlBox">Loading TwiML...</pre>
         </div>
       </div>
     </div>
