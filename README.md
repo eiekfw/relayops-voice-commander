@@ -1,6 +1,6 @@
 # RelayOps — Hands-Free Autonomous Voice Incident Commander
 
-**A real-time Twilio ConversationRelay × Google Gemini 3.5 Flash-Lite Voice AI Agent that pages on-call SREs, diagnoses production outages hands-free, enforces 2FA phone-keypad (DTMF) PIN authorization before executing rollbacks, and auto-generates postmortems.**
+**A sub-second Twilio ConversationRelay × Google Gemini 3.5 Flash-Lite Voice AI Agent that pages on-call SREs, diagnoses production outages & probes live external URLs hands-free, enforces dynamic out-of-band 2FA phone-keypad (DTMF) authorization with hardware `play` audio cues, logs a cryptographic SHA-256 audit hash chain, and dispatches real postmortem webhooks.**
 
 > *Built for the [Twilio Voice AI Hackathon](https://twilio.devpost.com/) — Track 1: The Voice AI Agent.*
 > - **Live Dispatch Console**: https://relayops-voice-commander.onrender.com
@@ -14,13 +14,17 @@
 
 Getting paged at 3:00 AM while driving, half-asleep, or away from your laptop shouldn't force you to squint at Datadog graphs on a tiny screen while production checkout burns $11,400/minute.
 
-**RelayOps** turns a regular phone call into a **safety-gated SRE Incident Commander** paired with an **Anodized Telecom Dispatch Console** inspired by industrial broadcast turrets and aviation EICAS instrumentation:
+**RelayOps** turns a regular phone call into a **safety-gated SRE Incident Commander** paired with an **Anodized Telecom Dispatch Console** inspired by Braun industrial instrumentation and aviation EICAS switchboards:
 
-1. **Alert-Triggered Outbound Paging (`POST /api/webhooks/alert` & `/api/page-oncall`)**: PagerDuty/Datadog-compatible alert webhooks open a live P0 incident and immediately call the on-call engineer via Twilio Programmable Voice.
-2. **Hands-Free Diagnosis with Real Tool Calling**: Ask *"What's blowing up?"* — Google Gemini 3.5 Flash-Lite executes `get_incident_diagnostics` and `query_error_logs` live and reports exact error rates, culprit commit, and root cause in 2 crisp spoken sentences (preserving version numbers like `v4.18.2` and decimals like `68.4%` without robotic TTS splits).
-3. **True Barge-In Interruption (`interrupt`)**: Cut off long status readouts mid-sentence (*"Stop—roll back checkout-api to v4.18.1!"*). Async task cancellation + `utteranceUntilInterrupt` context pruning keep turn-taking razor-sharp.
-4. **2FA Phone Keypad PIN Gate (`dtmf`)**: Production mutations are **never** executed blindly on voice alone. Gemini calls `arm_rollback_deployment`, locking the change behind a guarded 4-digit on-call PIN (`7319#` demo PIN). The instant the engineer punches `7319#` on their real phone dialpad, RelayOps verifies the PIN, executes the rollback, drops the live recessed OLED oscilloscope from **68.4% → 0.2%**, logs a signed entry to SQLite, and generates a structured **Postmortem Report**.
-5. **Global On-Call Multilingual Switching (`language`)**: Press `*` on the keypad (or ask verbally) to switch live TTS & STT mid-call across **English (`en-US`)**, **Traditional Chinese (`zh-TW`)**, and **Japanese (`ja-JP`)** via Twilio ConversationRelay `<Language>` profiles.
+1. **Sub-Second Streaming Voice + 10 Live SRE Tools**: Uses true token streaming (`generate_content_stream`) with minimal-latency thinking config on Google Gemini 3.5 Flash-Lite, Deepgram SRE domain `hints`, and version/decimal-safe sentence chunking (`v4.18.2`, `68.4%`) across 10 real tools—including **`probe_live_endpoint`** (real SSRF-safe HTTP/HTTPS health probe against any public URL!) and **`end_incident_call`** (graceful Twilio `end` call termination).
+2. **Full Twilio ConversationRelay Primitive Stack**:
+   - `setup`, `prompt`, `interrupt` (async cancel + `utteranceUntilInterrupt` context pruning)
+   - `dtmf` (physical phone keypad 2FA authorization + `*` multilingual switching + `0` brief)
+   - `play` (original pure-Python synthesized 8 kHz 16-bit PCM WAV hardware dispatch cues: `armed.wav`, `approved.wav`, `denied.wav`, `lang.wav`, `probe.wav`)
+   - `language` (live mid-call TTS/STT switching across `en-US`, `zh-TW`, and `ja-JP`)
+   - `end` (graceful call wrap-up with `handoffData`) + `X-Twilio-Signature` HMAC validation
+3. **Dynamic Out-of-Band 2FA Phone-Keypad Gate**: Production mutations are **never** executed blindly on voice alone. Arming a rollback generates a fresh **random 4-digit OTP challenge code** on the Dispatch Console (never spoken aloud over voice!), while also accepting backup blind-call PIN `7319#` for judges calling without a screen.
+4. **Cryptographic SHA-256 Audit Hash Chain & Real Postmortem Webhooks**: Every SQLite change-control entry chains `SHA-256(prev_hash + payload)` verifiable live via `GET /api/audit/verify` (or the **Verify SHA-256** console button). Resolving an incident drops the recessed OLED oscilloscope from **69.8% → 0.2%**, exports a **Markdown Postmortem (`/api/postmortem/latest.md`)**, and optionally dispatches a **real HTTP POST** to your Slack, Discord, or Webhook.site URL!
 
 ---
 
@@ -40,7 +44,7 @@ cp .env.example .env
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Open **http://localhost:8000** to launch the **RelayOps Voice Incident Dispatch Console** & built-in Browser ConversationRelay Simulator (uses the exact same `/ws/relay` protocol).
+Open **http://localhost:8000** to launch the **RelayOps Voice Incident Dispatch Console** & built-in Browser ConversationRelay Simulator (uses the exact same `/ws/relay` protocol, including `play`, `language`, `dtmf`, `interrupt`, and `end` frames).
 
 ## Automated Tests
 
