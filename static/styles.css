@@ -215,6 +215,12 @@ code, kbd {
   font-weight: 600;
 }
 
+.plate-sig {
+  border-color: #2f6c53;
+  color: #a7f3d0;
+  background: rgba(14, 138, 95, 0.14);
+}
+
 .console-rail .hw-btn-ghost {
   background: #252b34;
   color: #e5e7eb;
@@ -511,6 +517,63 @@ code, kbd {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pm-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pm-actions a.hw-btn {
+  text-decoration: none;
+}
+
+.pm-webhook-status {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #065f46;
+  background: rgba(14, 138, 95, 0.1);
+  border: 1px solid #84e1bc;
+  border-radius: 2px;
+  padding: 4px 8px;
+}
+
+.pipeline-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  background: var(--panel-alt);
+  border: 1px solid var(--seam);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-secondary);
+}
+
+.pipe-sep {
+  color: var(--seam-strong);
+}
+
+.pipe-accent {
+  color: var(--dispatch-cobalt);
+  font-weight: 600;
+}
+
+.pin-chip-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.pin-fallback-hint {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: #93370d;
 }
 
 .pm-title-wrap {
@@ -1015,6 +1078,46 @@ code, kbd {
 
 .pager-msg.error {
   color: var(--signal-red);
+}
+
+.webhook-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.webhook-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid var(--seam);
+  border-radius: var(--radius-sm);
+  padding: 4px 9px;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+}
+
+.audit-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.audit-hash {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--ink-muted);
+  background: #eceae3;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.audit-verified-ok {
+  color: #067647 !important;
+  font-weight: 600;
 }
 
 .stats-bar {

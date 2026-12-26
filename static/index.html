@@ -34,6 +34,7 @@
         <span class="plate plate-danger" id="severityPill">P0 ACTIVE · INC-4092</span>
         <span class="plate plate-lang" id="langPill">LANG: EN-US</span>
         <span class="plate" id="aiPill">AI: CHECKING</span>
+        <span class="plate plate-sig" id="sigPill" title="Twilio X-Twilio-Signature verification status">SIG: READY</span>
         <span class="plate plate-hotline" id="hotlinePill">PAGER: SIMULATOR READY</span>
       </div>
 
@@ -94,7 +95,6 @@
                   <stop offset="100%" stop-color="#12b76a" stop-opacity="0.01" />
                 </linearGradient>
               </defs>
-              <!-- Oscilloscope Graticule -->
               <line x1="0" y1="22" x2="360" y2="22" stroke="#262c36" stroke-width="1" />
               <line x1="0" y1="54" x2="360" y2="54" stroke="#39282b" stroke-dasharray="4 4" stroke-width="1" />
               <line x1="0" y1="86" x2="360" y2="86" stroke="#262c36" stroke-width="1" />
@@ -121,9 +121,14 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
               <h2>Auto-Generated Postmortem</h2>
             </div>
-            <span class="badge-ok" id="pmMttr">MTTR</span>
+            <div class="pm-actions">
+              <span class="badge-ok" id="pmMttr">MTTR</span>
+              <button type="button" class="hw-btn hw-btn-ghost hw-btn-xs" id="btnCopySlack">Copy Slack</button>
+              <a class="hw-btn hw-btn-ghost hw-btn-xs" id="btnDownloadMd" href="/api/postmortem/latest.md" download>Export .md</a>
+            </div>
           </div>
           <div class="pm-body" id="pmBody"></div>
+          <div class="pm-webhook-status hidden" id="pmWebhookStatus"></div>
         </div>
       </section>
 
@@ -132,7 +137,7 @@
         <div class="panel-head">
           <div class="panel-title-group">
             <h2>Voice Intercom</h2>
-            <span class="panel-subtitle">ConversationRelay bidirectional stream</span>
+            <span class="panel-subtitle">ConversationRelay streaming · 10 live SRE tools · hardware audio cues</span>
           </div>
           <button type="button" class="hw-btn hw-btn-ghost" id="btnToggleAudio">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
@@ -140,22 +145,36 @@
           </button>
         </div>
 
+        <!-- LIVE PIPELINE LATENCY BUS -->
+        <div class="pipeline-strip" aria-label="Voice pipeline status">
+          <span class="pipe-node">STT: Deepgram + SRE Hints</span>
+          <span class="pipe-sep">/</span>
+          <span class="pipe-node pipe-accent" id="ttftReadout">LLM Stream: Ready</span>
+          <span class="pipe-sep">/</span>
+          <span class="pipe-node">Audio: PSTN Play + TTS</span>
+          <span class="pipe-sep">/</span>
+          <span class="pipe-node">2FA: Dynamic OTP</span>
+        </div>
+
         <!-- GUARDED 2FA SAFETY GATE -->
         <div class="pin-gate-banner hidden" id="pinGateBanner" role="alert">
           <div class="pin-gate-left">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
             <div>
-              <div class="pin-gate-heading">2FA Change Gate Armed</div>
-              <div class="pin-gate-detail" id="pinGateText">Rollback armed — punch 7319# on keypad to authorize</div>
+              <div class="pin-gate-heading">2FA Change Gate Armed (Out-of-Band OTP)</div>
+              <div class="pin-gate-detail" id="pinGateText">Rollback armed — punch challenge OTP on keypad to authorize</div>
             </div>
           </div>
-          <span class="pin-chip">PIN 7319#</span>
+          <div class="pin-chip-stack">
+            <span class="pin-chip" id="pinOtpChip">OTP: ----#</span>
+            <span class="pin-fallback-hint" id="pinFallbackHint">Blind-call PIN: 7319#</span>
+          </div>
         </div>
 
         <!-- LIVE TRANSCRIPT STREAM -->
         <div class="transcript-box" id="transcriptBox" aria-live="polite">
           <div class="sys-note">
-            Select <strong>Answer On-Call Page</strong> to open a live <code>/ws/relay</code> session, ask for root cause or logs, interrupt mid-sentence, arm a rollback, and authorize via keypad PIN <code>7319#</code>.
+            Select <strong>Answer On-Call Page</strong> to open a live <code>/ws/relay</code> session. Ask for root cause, probe a real public URL (e.g. <em>"Probe github.com"</em>), interrupt mid-sentence, arm a rollback, and authorize via the dynamic 4-digit console OTP (or blind-call fallback <code>7319#</code>).
           </div>
         </div>
 
@@ -181,7 +200,7 @@
             <input
               type="text"
               id="promptInput"
-              placeholder="Ask RelayOps: 'Give me the root cause in one line' or 'Roll back checkout-api to v4.18.1'"
+              placeholder="Ask RelayOps: 'Root cause in one line', 'Probe github.com', or 'Roll back checkout-api to v4.18.1'"
               disabled
             />
             <button type="submit" class="hw-btn hw-btn-ink" id="btnSend" disabled>Send Voice</button>
@@ -192,8 +211,8 @@
       <!-- MODULE 3: LIVE PRODUCTION ERROR LOGS -->
       <section class="panel module-logs" aria-label="Live Production Error Logs">
         <div class="panel-head compact">
-          <h2>Production Error Stream</h2>
-          <span class="mono-tag">stderr · tail -f</span>
+          <h2>Production Error &amp; Probe Stream</h2>
+          <span class="mono-tag">stderr · live</span>
         </div>
         <pre class="log-box" id="logBox"></pre>
       </section>
@@ -206,7 +225,7 @@
         <div class="panel-head compact">
           <div class="panel-title-group">
             <h2>DTMF 2FA Keypad</h2>
-            <span class="panel-subtitle">Hardware authorization &amp; language switch</span>
+            <span class="panel-subtitle">Dynamic OTP authorization &amp; language switch</span>
           </div>
           <div class="kp-screen" id="dtmfScreen" aria-live="polite">PIN READY</div>
         </div>
@@ -229,7 +248,7 @@
 
           <div class="kp-legend">
             <div class="kp-legend-row">
-              <kbd>7319#</kbd>
+              <kbd>OTP# / 7319#</kbd>
               <span>Authorize armed rollback or scale</span>
             </div>
             <div class="kp-legend-row">
@@ -244,7 +263,7 @@
         </div>
       </section>
 
-      <!-- MODULE B: JUDGE OUTBOUND PAGER -->
+      <!-- MODULE B: JUDGE OUTBOUND PAGER & POSTMORTEM WEBHOOK -->
       <section class="panel module-pager" aria-label="Judge Outbound Pager">
         <div class="panel-head compact">
           <div class="panel-title-group">
@@ -272,6 +291,13 @@
           <div class="pager-msg" id="pagerMsg" aria-live="polite"></div>
         </form>
 
+        <!-- OPTIONAL OUTBOUND SLACK/DISCORD/WEBHOOK.SITE TARGET -->
+        <form class="webhook-form" id="webhookForm">
+          <label for="notifyWebhookInput" class="sr-only">Optional Slack, Discord, or Webhook.site URL for real postmortem delivery</label>
+          <input type="url" id="notifyWebhookInput" placeholder="Optional Slack / Discord / Webhook.site URL (real POST on rollback)" />
+          <button type="submit" class="hw-btn hw-btn-ghost hw-btn-xs" id="btnSaveWebhook">Save Hook</button>
+        </form>
+
         <!-- TELEMETRY COUNTERS -->
         <div class="stats-bar" aria-label="Session telemetry counters">
           <div class="stat-cell"><span>Barge-ins</span><strong id="stBarge">0</strong></div>
@@ -281,11 +307,14 @@
         </div>
       </section>
 
-      <!-- MODULE C: SIGNED CHANGE-CONTROL AUDIT LOG -->
+      <!-- MODULE C: SIGNED SHA-256 CHANGE-CONTROL AUDIT LOG -->
       <section class="panel module-audit" aria-label="Signed Change-Control Audit Log">
         <div class="panel-head compact">
-          <h2>Change-Control Audit Log</h2>
-          <span class="mono-tag">SQLite · Signed</span>
+          <div class="panel-title-group">
+            <h2>Change-Control Audit Log</h2>
+            <span class="panel-subtitle" id="auditChainMeta">SQLite · SHA-256 Hash Chain</span>
+          </div>
+          <button type="button" class="hw-btn hw-btn-ghost hw-btn-xs" id="btnVerifyChain">Verify SHA-256</button>
         </div>
         <div class="audit-list" id="auditList"></div>
       </section>
@@ -295,12 +324,12 @@
         <div class="panel-head compact">
           <div class="panel-title-group">
             <h2>ConversationRelay Frames</h2>
-            <span class="panel-subtitle">Live WebSocket JSON wire log</span>
+            <span class="panel-subtitle">Live WebSocket JSON wire log (play, text, dtmf, language, end)</span>
           </div>
           <button type="button" class="hw-btn hw-btn-ghost hw-btn-xs" id="btnClearFrames">Clear</button>
         </div>
         <div class="frame-log" id="frameLog">
-          <div class="frame-empty">Live Twilio ConversationRelay JSON frames (setup, prompt, interrupt, dtmf, text, language) stream here in real time.</div>
+          <div class="frame-empty">Live Twilio ConversationRelay JSON frames (setup, prompt, interrupt, dtmf, play, text, language, end) stream here in real time.</div>
         </div>
       </section>
     </div>
@@ -321,10 +350,10 @@
           <h3>60-Second Verification</h3>
           <ol class="guide-steps">
             <li><strong>Connect a live call</strong>: Dial the hotline in the top bar, trigger <em>Outbound P0 Pager</em> to your phone, or press <strong>Answer On-Call Page</strong> in-browser.</li>
-            <li><strong>Diagnose hands-free</strong>: Ask <em>"What is blowing up right now?"</em> — Gemini runs <code>get_incident_diagnostics</code> and <code>query_error_logs</code> live.</li>
-            <li><strong>Interrupt mid-sentence</strong>: Cut RelayOps off and say <em>"Stop, roll back checkout-api to v4.18.1."</em></li>
-            <li><strong>Clear the 2FA PIN gate</strong>: RelayOps refuses to mutate production until you punch <code>7319#</code> on your phone keypad. Watch the oscilloscope drop from <strong>68.4% to 0.2%</strong> and generate the SQLite Postmortem.</li>
-            <li><strong>Switch languages live</strong>: Press <code>*</code> anytime to cycle TTS and STT across English, Traditional Chinese, and Japanese via <code>language</code> frames.</li>
+            <li><strong>Diagnose &amp; probe live</strong>: Ask <em>"Give me the root cause in one line"</em> or <em>"Probe github.com"</em> — Gemini streams sub-second answers across 10 live SRE tools.</li>
+            <li><strong>Interrupt mid-sentence</strong>: Cut RelayOps off and say <em>"Stop, roll back checkout-api to v4.18.1."</em> Hear the hardware <code>play</code> arming cue!</li>
+            <li><strong>Clear the dynamic 2FA OTP gate</strong>: Punch the 4-digit console OTP shown in amber (or blind-call PIN <code>7319#</code>) on your phone keypad. Watch the oscilloscope drop <strong>69.8% to 0.2%</strong>, click <strong>Verify SHA-256</strong>, and export the Postmortem!</li>
+            <li><strong>Switch languages or dismiss</strong>: Press <code>*</code> for English / 繁體中文 / 日本語, or say <em>"All clear, hang up"</em> to trigger ConversationRelay <code>end</code>.</li>
           </ol>
           <h3 class="mt-sm">External Alert Webhook (PagerDuty / Datadog)</h3>
           <pre class="code-box" id="curlSample">POST /api/webhooks/alert
