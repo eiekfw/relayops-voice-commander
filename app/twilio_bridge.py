@@ -1,5 +1,6 @@
 """
-Twilio TwiML <ConversationRelay> builder, request validator, and Outbound On-Call Pager.
+Twilio TwiML <ConversationRelay> builder (with SRE domain STT hints),
+X-Twilio-Signature validator, and Outbound On-Call Pager.
 """
 from __future__ import annotations
 
@@ -13,19 +14,25 @@ from twilio.rest import Client
 from app.config import settings
 from app.incident_engine import engine
 
+SRE_STT_HINTS = (
+    "RelayOps, checkout-api, auth-gateway, search-indexer, root cause, rollback, roll back, "
+    "v4.18.1, v4.18.2, v3.8.4, v3.9.0, p99, latency, Redis, failover, postmortem, "
+    "scale replicas, probe, endpoint, github.com, hang up, dismiss, 7319"
+)
+
 
 def build_welcome_greeting(mode: str = "inbound") -> str:
     st = engine.state
     if st["status"] == "RESOLVED":
         return (
             f"RelayOps incident commander online. {st['incidentId']} on {st['service']} is currently resolved "
-            f"with error rate at {st['errorRatePct']} percent. Ask for the postmortem summary, or trigger a new incident from the war room."
+            f"with error rate at {st['errorRatePct']} percent. Ask for the postmortem summary, probe a live URL, or trigger a new incident from the console."
         )
     prefix = "Priority zero page from RelayOps!" if mode == "outbound" else "RelayOps incident commander connected."
     return (
         f"{prefix} {st['incidentId']}: {st['title']} on {st['service']}. "
         f"Error rate is {st['errorRatePct']} percent since deploy {st['currentVersion']}. "
-        f"Ask me for logs, root cause, or tell me to arm a rollback."
+        f"Ask me for root cause, error logs, or tell me to arm a rollback."
     )
 
 
@@ -57,6 +64,7 @@ def build_conversation_relay_twiml(
       interruptible="any"
       interruptSensitivity="medium"
       preemptible="true"
+      hints="{escape(SRE_STT_HINTS)}"
       ttsProvider="{escape(primary.tts_provider)}"
       voice="{escape(primary.voice)}"
       transcriptionProvider="{escape(settings.stt_provider)}"
@@ -65,6 +73,7 @@ def build_conversation_relay_twiml(
       <Parameter name="callerId" value="{escape(caller_id)}" />
       <Parameter name="mode" value="{escape(mode)}" />
       <Parameter name="initialCallSid" value="{escape(call_sid)}" />
+      <Parameter name="publicHttpBase" value="{escape(public_http_base)}" />
     </ConversationRelay>
   </Connect>
 </Response>"""

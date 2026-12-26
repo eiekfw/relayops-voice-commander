@@ -5,11 +5,12 @@ from __future__ import annotations
 
 import copy
 import random
+import secrets
 from datetime import datetime, timezone
 from typing import Any
 
 from app.config import settings
-from app.store import add_audit_entry, init_db, load_state, save_postmortem, save_state
+from app.store import add_audit_entry, init_db, load_state, save_postmortem, save_state, verify_audit_chain
 
 SCENARIOS: dict[str, dict[str, Any]] = {
     "checkout_502": {
@@ -140,16 +141,20 @@ class IncidentEngine:
                 "resolvedAt": None,
                 "language": "en-US",
                 "engineerName": None,
-                "pendingAction": None,  # {"type": "rollback"|"scale"|"failover", "service": ..., "detail": ..., "armedAt": ...}
+                "pendingAction": None,  # {"type": "rollback"|"scale"|"failover", "challengePin": "4821", ...}
                 "dtmfBuffer": "",
                 "metricsSeries": series,
                 "postmortem": None,
+                "notifyWebhookUrl": "",
+                "lastWebhookResult": None,
+                "lastProbeResult": None,
                 "stats": {
                     "bargeIns": 0,
                     "dtmfPresses": 0,
                     "toolCalls": 0,
                     "pinApprovals": 0,
                     "languageSwitches": 0,
+                    "lastTtftMs": None,
                 },
                 "history": [],
                 "updatedAt": now,
@@ -176,7 +181,9 @@ class IncidentEngine:
         save_state(self.STATE_KEY, self.state)
 
     def trigger_scenario(self, scenario_key: str = "checkout_502", actor: str = "war-room") -> dict[str, Any]:
+        prev_webhook = self.state.get("notifyWebhookUrl", "") if hasattr(self, "state") else ""
         self.state = self._build_fresh_state(scenario_key)
+        self.state["notifyWebhookUrl"] = prev_webhook
         self.persist()
         add_audit_entry(
             self.state["incidentId"],
@@ -186,6 +193,30 @@ class IncidentEngine:
             f"Opened {self.state['severity']} {self.state['title']} on {self.state['service']}",
         )
         return self.snapshot()
+
+    def set_notify_webhook(self, url: str) -> None:
+        self.state["notifyWebhookUrl"] = str(url or "").strip()[:300]
+        self.persist()
+
+    def record_probe_result(self, probe: dict[str, Any]) -> None:
+        self.state["lastProbeResult"] = probe
+        self.state["stats"]["toolCalls"] += 1
+        status = "OK" if probe.get("healthy") else "WARN"
+        detail = (
+            f"Live HTTP probe {probe.get('url')} -> HTTP {probe.get('statusCode')} ({probe.get('latencyMs')}ms)"
+            if probe.get("ok")
+            else f"Live HTTP probe {probe.get('url')} failed: {probe.get('error')}"
+        )
+        self.state["recentLogs"].insert(0, f"[PROBE] {detail}")
+        self.state["recentLogs"] = self.state["recentLogs"][:12]
+        add_audit_entry(
+            self.state["incidentId"],
+            self.state.get("engineerName") or "relayops-voice",
+            "LIVE_HTTP_PROBE",
+            status,
+            detail,
+        )
+        self.persist()
 
     def trigger_custom_webhook_alert(self, payload: dict[str, Any]) -> dict[str, Any]:
         scenario_key = payload.get("scenario")
@@ -274,6 +305,14 @@ class IncidentEngine:
         nxt = order[(order.index(cur) + 1) % len(order)] if cur in order else "en-US"
         return self.set_language(nxt)
 
+    def _generate_challenge_pin(self) -> str:
+        """Generate a cryptographically random 4-digit one-time 2FA challenge code."""
+        for _ in range(10):
+            code = f"{secrets.randbelow(9000) + 1000}"
+            if code != settings.oncall_safety_pin and len(set(code)) >= 3:
+                return code
+        return "4829"
+
     def arm_production_action(
         self,
         action_type: str,
@@ -293,12 +332,14 @@ class IncidentEngine:
         else:
             summary = f"Failover {svc} traffic from {st['region']} to standby region"
 
+        challenge_pin = self._generate_challenge_pin()
         st["pendingAction"] = {
             "type": action_type,
             "service": svc,
             "targetVersion": target_version or st["stableVersion"],
             "replicas": replicas or st["targetReplicas"],
             "summary": summary,
+            "challengePin": challenge_pin,
             "armedAt": datetime.now(timezone.utc).isoformat(),
         }
         st["dtmfBuffer"] = ""
@@ -308,13 +349,14 @@ class IncidentEngine:
             st["engineerName"] or "oncall-voice",
             f"ARM_{action_type.upper()}",
             "PENDING_PIN",
-            f"{summary} — awaiting 4-digit DTMF safety PIN",
+            f"{summary} — awaiting one-time 2FA DTMF challenge PIN",
         )
+        # Never expose the dynamic console OTP in the spoken voice prompt (true out-of-band 2FA!)
         return {
             "ok": True,
             "requiresPin": True,
-            "pendingAction": st["pendingAction"],
-            "message": f"{summary} is armed. Please enter your 4-digit on-call PIN followed by pound on your phone keypad to authorize.",
+            "pendingAction": {k: v for k, v in st["pendingAction"].items() if k != "challengePin"},
+            "message": f"{summary} is armed. Punch the 4-digit 2FA challenge code on your Dispatch Console, or your backup on-call PIN, followed by pound.",
         }
 
     def verify_pin_and_execute(self, raw_pin: str, via: str = "dtmf") -> dict[str, Any]:
@@ -322,23 +364,30 @@ class IncidentEngine:
         digits = "".join(ch for ch in str(raw_pin or "") if ch.isdigit())
         st["stats"]["toolCalls"] += 1
 
-        if digits != settings.oncall_safety_pin:
+        pending = st.get("pendingAction") or {}
+        dynamic_otp = str(pending.get("challengePin") or "")
+        matched_mode: str | None = None
+        if dynamic_otp and digits == dynamic_otp:
+            matched_mode = "DYNAMIC_OTP"
+        elif digits == settings.oncall_safety_pin:
+            matched_mode = "BACKUP_PIN"
+
+        if not matched_mode:
             add_audit_entry(
                 st["incidentId"],
                 st["engineerName"] or "oncall-voice",
                 "PIN_VERIFICATION",
                 "DENIED",
-                f"Invalid safety PIN submitted via {via}",
+                f"Invalid 2FA safety PIN submitted via {via}",
             )
             self.persist()
             return {
                 "ok": False,
-                "message": "Invalid on-call safety PIN. Production change blocked. Try again with your 4-digit PIN followed by pound.",
+                "message": "Invalid on-call safety PIN. Production change blocked. Try again with the 4-digit console challenge code or backup PIN followed by pound.",
             }
 
         action = st.get("pendingAction")
         if not action:
-            # Smart default: if engineer punches valid PIN directly during active P0, execute primary recommended remediation!
             action = {
                 "type": "rollback" if st["scenarioKey"] != "search_db_lag" else "scale",
                 "service": st["service"],
@@ -354,6 +403,7 @@ class IncidentEngine:
         st["stats"]["pinApprovals"] += 1
         st["pendingAction"] = None
         st["dtmfBuffer"] = ""
+        st["_lastAuthMode"] = matched_mode
 
         if action["type"] == "rollback":
             st["currentVersion"] = action["targetVersion"]
@@ -397,12 +447,13 @@ class IncidentEngine:
         if len(st["metricsSeries"]) > 24:
             st["metricsSeries"] = st["metricsSeries"][-24:]
 
+        auth_label = "one-time challenge OTP" if matched_mode == "DYNAMIC_OTP" else "backup on-call PIN"
         add_audit_entry(
             st["incidentId"],
             st["engineerName"] or "oncall-voice",
             f"EXECUTE_{action['type'].upper()}",
             "APPROVED",
-            f"PIN verified ({via}): {action['summary']} -> status {st['status']}",
+            f"2FA {auth_label} verified ({via}): {action['summary']} -> status {st['status']}",
         )
 
         if st["status"] == "RESOLVED":
@@ -412,12 +463,13 @@ class IncidentEngine:
         self.persist()
         return {
             "ok": True,
+            "authMode": matched_mode,
             "executed": action,
             "status": st["status"],
             "errorRatePct": st["errorRatePct"],
             "p99LatencyMs": st["p99LatencyMs"],
             "postmortem": st.get("postmortem"),
-            "message": f"PIN verified. {action['summary']} executed! Error rate just dropped to {st['errorRatePct']} percent and p99 latency is {st['p99LatencyMs']} milliseconds. Postmortem draft is logged.",
+            "message": f"PIN verified via {auth_label}. {action['summary']} executed! Error rate just dropped to {st['errorRatePct']} percent and p99 latency is {st['p99LatencyMs']} milliseconds. Postmortem draft is logged.",
         }
 
     def generate_postmortem(self, resolution_note: str | None = None) -> dict[str, Any]:
@@ -484,14 +536,36 @@ class IncidentEngine:
         if d.isdigit():
             self.state["dtmfBuffer"] = (self.state["dtmfBuffer"] + d)[-6:]
             self.persist()
-            if self.state["dtmfBuffer"].endswith(settings.oncall_safety_pin):
-                self.state["dtmfBuffer"] = ""
-                res = self.verify_pin_and_execute(settings.oncall_safety_pin, via="dtmf")
-                return {"action": "PIN_EVALUATED", "digit": d, **res}
+            pending = self.state.get("pendingAction") or {}
+            dynamic_otp = str(pending.get("challengePin") or "")
+            valid_codes = [c for c in (dynamic_otp, settings.oncall_safety_pin) if c]
+            for valid_code in valid_codes:
+                if self.state["dtmfBuffer"].endswith(valid_code):
+                    self.state["dtmfBuffer"] = ""
+                    res = self.verify_pin_and_execute(valid_code, via="dtmf")
+                    return {"action": "PIN_EVALUATED", "digit": d, **res}
             return {"action": "BUFFER_DIGIT", "digit": d, "buffer": self.state["dtmfBuffer"]}
 
         self.persist()
         return {"action": "IGNORED", "digit": d}
+
+    def format_postmortem_markdown(self) -> str:
+        st = self.state
+        pm = st.get("postmortem")
+        if not pm:
+            return f"# {st['incidentId']} — Active Incident\n\nStatus: {st['status']}\n"
+        chain = verify_audit_chain()
+        return (
+            f"# {pm['title']}\n\n"
+            f"- **Incident ID**: `{st['incidentId']}` ({st['severity']})\n"
+            f"- **Service**: `{st['service']}` (`{st['region']}`, `{st['currentVersion']}`)\n"
+            f"- **MTTR**: `{pm['mttrSeconds']}s`\n"
+            f"- **Post-Remediation Telemetry**: `{st['errorRatePct']}%` 5xx error rate · `{st['p99LatencyMs']} ms` p99 latency\n"
+            f"- **SHA-256 Audit Chain**: `{'VERIFIED' if chain['valid'] else 'BROKEN'}` (`{chain['checkedEntries']}` entries · head `{chain['latestHash']}`)\n\n"
+            f"## Summary\n{pm['summary']}\n\n"
+            f"## Root Cause\n{pm['rootCause']}\n\n"
+            f"## PIN-Authorized Resolution\n{pm['resolution']}\n"
+        )
 
     def snapshot(self) -> dict[str, Any]:
         return {
@@ -519,8 +593,12 @@ class IncidentEngine:
             "dtmfBuffer": self.state["dtmfBuffer"],
             "metricsSeries": self.state["metricsSeries"],
             "postmortem": self.state["postmortem"],
+            "notifyWebhookUrl": self.state.get("notifyWebhookUrl", ""),
+            "lastWebhookResult": self.state.get("lastWebhookResult"),
+            "lastProbeResult": self.state.get("lastProbeResult"),
             "stats": self.state["stats"],
             "safetyPinHint": settings.oncall_safety_pin,
+            "auditChain": verify_audit_chain(),
             "updatedAt": self.state["updatedAt"],
         }
 

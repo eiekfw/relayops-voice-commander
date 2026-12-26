@@ -1,6 +1,7 @@
 """
 RelayOps FastAPI Server — Twilio ConversationRelay Webhook, WebSocket Engine,
-PagerDuty/Datadog Alert Webhook, Live SSE War Room, and Outbound Pager API.
+Procedural Audio Cues, PagerDuty/Datadog Alert Webhook, SHA-256 Audit Verification,
+Live SSE Dispatch Console, and Outbound Pager API.
 """
 from __future__ import annotations
 
@@ -11,13 +12,15 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.audio_cues import get_audio_cue
 from app.config import settings
 from app.incident_engine import SCENARIOS, engine
+from app.live_integrations import probe_live_endpoint_sync
 from app.relay_ws import handle_relay_websocket
-from app.store import init_db, list_audit_entries, list_postmortems
+from app.store import init_db, list_audit_entries, list_postmortems, verify_audit_chain
 from app.twilio_bridge import (
     build_conversation_relay_twiml,
     build_welcome_greeting,
@@ -29,6 +32,7 @@ STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 sse_queues: set[asyncio.Queue[tuple[str, dict[str, Any]]]] = set()
 active_calls: dict[str, dict[str, Any]] = {}
+security_telemetry: dict[str, Any] = {"lastTwilioSigVerified": None, "verifiedCount": 0}
 
 
 def broadcast_event(event_type: str, payload: dict[str, Any]) -> None:
@@ -67,6 +71,7 @@ async def index():
 
 @app.api_route("/health", methods=["GET", "HEAD"])
 async def health():
+    chain = verify_audit_chain()
     return {
         "status": "ok",
         "service": "RelayOps: Autonomous Voice Incident Commander",
@@ -74,10 +79,25 @@ async def health():
         "geminiModel": settings.gemini_model,
         "twilioConfigured": settings.twilio_configured,
         "twilioPhoneNumber": settings.twilio_phone_number or None,
+        "signatureValidationEnabled": settings.twilio_validate_signature,
+        "auditChainValid": chain["valid"],
+        "auditEntries": chain["checkedEntries"],
         "activeIncident": engine.state["incidentId"],
         "incidentStatus": engine.state["status"],
         "activeCalls": len(active_calls),
     }
+
+
+@app.get("/api/audio/{cue_name}")
+async def serve_audio_cue(cue_name: str):
+    wav = get_audio_cue(cue_name)
+    if not wav:
+        raise HTTPException(status_code=404, detail="Unknown audio cue")
+    return Response(
+        content=wav,
+        media_type="audio/wav",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
 
 
 @app.api_route("/twiml", methods=["GET", "POST"])
@@ -91,8 +111,13 @@ async def twiml_webhook(request: Request):
         full_url = f"{public_base}{request.url.path}"
         if request.url.query:
             full_url += f"?{request.url.query}"
-        if not validate_twilio_signature(full_url, form_data, sig):
+        valid = validate_twilio_signature(full_url, form_data, sig)
+        if not valid:
+            security_telemetry["lastTwilioSigVerified"] = False
             return PlainTextResponse("Invalid Twilio signature", status_code=403)
+        if settings.twilio_validate_signature and sig:
+            security_telemetry["lastTwilioSigVerified"] = True
+            security_telemetry["verifiedCount"] += 1
 
     mode = request.query_params.get("mode", "inbound")
     caller = request.query_params.get("caller") or form_data.get("From") or "oncall-engineer"
@@ -154,6 +179,8 @@ async def api_status(request: Request):
         "geminiModel": settings.gemini_model,
         "twilioConfigured": settings.twilio_configured,
         "twilioPhoneNumber": settings.twilio_phone_number or None,
+        "signatureValidationEnabled": settings.twilio_validate_signature,
+        "securityTelemetry": security_telemetry,
         "requiresPasskey": bool(settings.outbound_page_passkey),
         "welcomeGreeting": build_welcome_greeting("inbound"),
         "scenarios": [
@@ -162,6 +189,7 @@ async def api_status(request: Request):
         ],
         "state": engine.snapshot(),
         "audit": list_audit_entries(20),
+        "auditChain": verify_audit_chain(),
         "postmortems": list_postmortems(5),
         "activeCalls": list(active_calls.values()),
     }
@@ -197,6 +225,26 @@ async def alert_webhook(request: Request):
     return {"ok": True, "state": snap, "pageResult": page_result}
 
 
+@app.post("/api/webhooks/notify-config")
+async def set_notify_webhook(request: Request):
+    body = await request.json()
+    url = str(body.get("webhookUrl") or "").strip()
+    engine.set_notify_webhook(url)
+    broadcast_event("incident_state", {"callSid": "CFG", "source": "war-room", "state": engine.snapshot()})
+    return {"ok": True, "notifyWebhookUrl": engine.state.get("notifyWebhookUrl", "")}
+
+
+@app.post("/api/probe")
+async def api_probe_endpoint(request: Request):
+    body = await request.json()
+    url = str(body.get("url") or "").strip()
+    res = await asyncio.to_thread(probe_live_endpoint_sync, url)
+    engine.record_probe_result(res)
+    broadcast_event("incident_state", {"callSid": "PROBE", "source": "war-room", "state": engine.snapshot()})
+    broadcast_event("audit_refresh", {"audit": list_audit_entries(20)})
+    return res
+
+
 @app.post("/api/page-oncall")
 async def page_oncall(request: Request):
     body = await request.json()
@@ -216,7 +264,27 @@ async def page_oncall(request: Request):
 
 @app.get("/api/audit")
 async def get_audit():
-    return {"audit": list_audit_entries(30), "postmortems": list_postmortems(10)}
+    return {
+        "audit": list_audit_entries(30),
+        "auditChain": verify_audit_chain(),
+        "postmortems": list_postmortems(10),
+    }
+
+
+@app.get("/api/audit/verify")
+async def get_audit_verify():
+    return verify_audit_chain()
+
+
+@app.get("/api/postmortem/latest.md")
+async def download_postmortem_md():
+    md = engine.format_postmortem_markdown()
+    inc_id = engine.state.get("incidentId", "INC-4092")
+    return PlainTextResponse(
+        md,
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="postmortem-{inc_id}.md"'},
+    )
 
 
 if __name__ == "__main__":

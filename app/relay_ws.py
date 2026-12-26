@@ -1,7 +1,8 @@
 """
 Twilio ConversationRelay bidirectional WebSocket protocol handler for RelayOps.
-Handles: setup, prompt, interrupt (with context pruning), dtmf (PIN gate & language cycle),
-text streaming, language switching, and end.
+Handles: setup, prompt, interrupt (with context pruning), dtmf (dynamic 2FA OTP & backup PIN gate,
+language cycle), streaming text, procedural audio `play` cues, `language` switching,
+graceful `end` call termination, and outbound Postmortem webhooks.
 """
 from __future__ import annotations
 
@@ -16,6 +17,8 @@ from fastapi import WebSocket, WebSocketDisconnect
 from app.config import settings
 from app.gemini_agent import generate_sre_turn
 from app.incident_engine import engine
+from app.live_integrations import dispatch_postmortem_webhook
+from app.store import add_audit_entry
 
 
 async def handle_relay_websocket(
@@ -28,6 +31,7 @@ async def handle_relay_websocket(
     call_sid = f"SIM-{int(time.time())}"
     caller_id = "oncall-browser"
     source = "twilio"
+    public_http_base = settings.resolve_public_http_base(dict(websocket.headers))
     current_task: asyncio.Task | None = None
     cancel_event = asyncio.Event()
     last_spoken = ""
@@ -44,6 +48,20 @@ async def handle_relay_websocket(
             },
         )
 
+    async def send_play_cue(cue_name: str, interruptible: bool = True) -> None:
+        if not cue_name:
+            return
+        url = f"{public_http_base.rstrip('/')}/api/audio/{cue_name}.wav"
+        await send_frame(
+            {
+                "type": "play",
+                "source": url,
+                "loop": 1,
+                "preemptible": True,
+                "interruptible": interruptible,
+            }
+        )
+
     async def send_language(lang_code: str) -> None:
         profile = settings.voices.get(lang_code, settings.voices["en-US"])
         await send_frame(
@@ -51,6 +69,14 @@ async def handle_relay_websocket(
                 "type": "language",
                 "ttsLanguage": profile.code,
                 "transcriptionLanguage": profile.stt_lang,
+            }
+        )
+
+    async def send_end(handoff_data: dict[str, Any]) -> None:
+        await send_frame(
+            {
+                "type": "end",
+                "handoffData": json.dumps(handoff_data),
             }
         )
 
@@ -93,6 +119,22 @@ async def handle_relay_websocket(
             },
         )
 
+    async def maybe_dispatch_webhook(postmortem: dict[str, Any] | None) -> None:
+        url = engine.state.get("notifyWebhookUrl") or ""
+        if not url or not postmortem:
+            return
+        res = await dispatch_postmortem_webhook(url, engine.state, postmortem)
+        engine.state["lastWebhookResult"] = res
+        add_audit_entry(
+            engine.state["incidentId"],
+            "relayops-webhook",
+            "WEBHOOK_POSTMORTEM",
+            "OK" if res.get("ok") else "WARN",
+            f"Dispatched postmortem to {url[:60]} -> HTTP {res.get('statusCode', 'ERR')}",
+        )
+        engine.persist()
+        emit_state()
+
     def cancel_active_turn() -> None:
         nonlocal current_task
         cancel_event.set()
@@ -108,6 +150,14 @@ async def handle_relay_websocket(
         last_spoken = ""
 
         pending_lang: list[str] = []
+        pending_cues: list[str] = []
+        pending_end: list[dict[str, Any]] = []
+
+        async def flush_side_effects() -> None:
+            while pending_cues:
+                await send_play_cue(pending_cues.pop(0))
+            while pending_lang:
+                await send_language(pending_lang.pop(0))
 
         async def on_token(token: str, is_last: bool) -> None:
             nonlocal ttft_ms, acc, last_spoken
@@ -115,20 +165,20 @@ async def handle_relay_websocket(
                 return
             if ttft_ms is None:
                 ttft_ms = int((time.perf_counter() - started) * 1000)
-            if pending_lang:
-                lang_to_send = pending_lang.pop(0)
-                await send_language(lang_to_send)
-            acc += token
-            last_spoken = acc.strip()
-            await send_frame(
-                {
-                    "type": "text",
-                    "token": token,
-                    "last": is_last,
-                    "lang": engine.state.get("language", "en-US"),
-                    "interruptible": True,
-                }
-            )
+                engine.state["stats"]["lastTtftMs"] = ttft_ms
+            await flush_side_effects()
+            if token or is_last:
+                acc += token
+                last_spoken = acc.strip()
+                await send_frame(
+                    {
+                        "type": "text",
+                        "token": token,
+                        "last": is_last,
+                        "lang": engine.state.get("language", "en-US"),
+                        "interruptible": True,
+                    }
+                )
 
         def on_tool(evt: dict[str, Any]) -> None:
             broadcast_event(
@@ -145,6 +195,12 @@ async def handle_relay_websocket(
             pending_lang.append(lang_code)
             emit_state()
 
+        def on_cue(cue_name: str) -> None:
+            pending_cues.append(cue_name)
+
+        def on_end_call(handoff: dict[str, Any]) -> None:
+            pending_end.append(handoff)
+
         result = await generate_sre_turn(
             eng=engine,
             user_text=user_text,
@@ -152,6 +208,8 @@ async def handle_relay_websocket(
             on_token=on_token,
             on_tool=on_tool,
             on_language=on_language,
+            on_cue=on_cue,
+            on_end_call=on_end_call,
             on_error=lambda err: broadcast_event(
                 "system_log",
                 {"level": "warn", "message": f"Gemini fallback: {err}", "ts": datetime.now(timezone.utc).isoformat()},
@@ -169,10 +227,12 @@ async def handle_relay_websocket(
                     "language": engine.state.get("language", "en-US"),
                     "text": result["fullText"],
                     "latencyMs": ttft_ms,
-                    "mode": result.get("mode", "gemini"),
+                    "mode": result.get("mode", "gemini-stream"),
                     "ts": datetime.now(timezone.utc).isoformat(),
                 },
             )
+        if not turn_cancel.is_set() and pending_end:
+            await send_end(pending_end.pop(0))
         emit_state()
 
     try:
@@ -199,6 +259,8 @@ async def handle_relay_websocket(
                 custom = msg.get("customParameters") or {}
                 call_sid = msg.get("callSid") or custom.get("initialCallSid") or call_sid
                 caller_id = custom.get("callerId") or msg.get("from") or caller_id
+                if custom.get("publicHttpBase"):
+                    public_http_base = str(custom["publicHttpBase"]).rstrip("/")
                 source = "browser-simulator" if custom.get("source") == "browser-simulator" else "twilio"
                 active_calls[call_sid] = {
                     "callSid": call_sid,
@@ -276,6 +338,7 @@ async def handle_relay_websocket(
                     },
                 )
                 if res["action"] == "LANGUAGE_SWITCH":
+                    await send_play_cue("lang")
                     await send_language(res["language"])
                     spoken = {
                         "zh-TW": f"已切換至繁體中文。目前事故 {engine.state['incidentId']}，錯誤率 {engine.state['errorRatePct']}%。",
@@ -285,8 +348,13 @@ async def handle_relay_websocket(
                         f"Switched to English. Incident {engine.state['incidentId']} error rate is {engine.state['errorRatePct']} percent.",
                     )
                     await speak_direct(spoken)
-                elif res["action"] in ("STATUS_BRIEF", "PIN_EVALUATED"):
+                elif res["action"] == "STATUS_BRIEF":
                     await speak_direct(res.get("message", ""))
+                elif res["action"] == "PIN_EVALUATED":
+                    await send_play_cue("approved" if res.get("ok") else "denied")
+                    await speak_direct(res.get("message", ""))
+                    if res.get("ok") and res.get("postmortem"):
+                        asyncio.create_task(maybe_dispatch_webhook(res["postmortem"]))
                 emit_state()
 
     except WebSocketDisconnect:
