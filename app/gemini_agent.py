@@ -178,7 +178,7 @@ VOICE-FIRST RULES:
 3. If the prior assistant turn ends with [INTERRUPTED BY ENGINEER], adapt immediately to the engineer's interruption without repeating yourself.
 4. NEVER claim a production rollback, scale, or failover is already executed until the engineer verifies their 4-digit DTMF PIN on their phone keypad! Always call the `arm_*` tool first and tell them to punch the 4-digit 2FA challenge code on the Dispatch Console (or backup PIN) followed by pound.
 5. If the engineer asks to check whether a real website or URL is up (like github.com or Render), call `probe_live_endpoint` and read the real HTTP status and latency in milliseconds.
-6. If the engineer says they are done, all clear, dismiss, or hang up, call `end_incident_call` and say one brief sign-off sentence.
+6. If the engineer says they are done, all clear, dismiss, goodbye, or hang up (including Traditional Chinese like 掛斷, 掛電話, 結束通話, 可以掛了, 沒問題了, 再見, 掰掰 or Japanese 切って, 終了), ALWAYS call `end_incident_call` and speak one ultra-short sign-off sentence (under 12 words).
 
 LIVE INCIDENT CONTEXT:
 - Incident: {st['incidentId']} ({st['severity']}) — {st['title']}

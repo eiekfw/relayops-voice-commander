@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import time
 from datetime import datetime, timezone
 from typing import Any, Callable
@@ -19,6 +20,16 @@ from app.gemini_agent import generate_sre_turn
 from app.incident_engine import engine
 from app.live_integrations import dispatch_postmortem_webhook
 from app.store import add_audit_entry
+
+_HANGUP_RE = re.compile(
+    r"(hang\s*up|end\s*(the\s*)?call|disconnect|all\s*clear|dismiss|goodbye|\bbye\b|"
+    r"掛斷|掛電話|掛掉|結束通話|可以掛了|掰掰|拜拜|再見|切って|通話終了|終了して)",
+    re.IGNORECASE,
+)
+
+
+def _is_hangup_intent(text: str) -> bool:
+    return bool(_HANGUP_RE.search(text or ""))
 
 
 async def handle_relay_websocket(
@@ -48,7 +59,7 @@ async def handle_relay_websocket(
             },
         )
 
-    async def send_play_cue(cue_name: str, interruptible: bool = True) -> None:
+    async def send_play_cue(cue_name: str, interruptible: bool = False) -> None:
         if not cue_name:
             return
         url = f"{public_http_base.rstrip('/')}/api/audio/{cue_name}.wav"
@@ -57,7 +68,7 @@ async def handle_relay_websocket(
                 "type": "play",
                 "source": url,
                 "loop": 1,
-                "preemptible": True,
+                "preemptible": False,
                 "interruptible": interruptible,
             }
         )
@@ -231,8 +242,36 @@ async def handle_relay_websocket(
                     "ts": datetime.now(timezone.utc).isoformat(),
                 },
             )
+
+        # Deterministic multilingual hangup guard so EN/zh-TW/ja-JP dismissal ALWAYS closes cleanly
+        if not turn_cancel.is_set() and not pending_end and _is_hangup_intent(user_text):
+            pending_end.append(
+                {
+                    "incidentId": engine.state["incidentId"],
+                    "status": engine.state["status"],
+                    "reason": f"Voice hangup intent detected: {user_text[:60]}",
+                    "errorRatePct": engine.state["errorRatePct"],
+                }
+            )
+
         if not turn_cancel.is_set() and pending_end:
-            await send_end(pending_end.pop(0))
+            handoff = pending_end.pop(0)
+            await send_play_cue("disconnect")
+            add_audit_entry(
+                engine.state["incidentId"],
+                engine.state.get("engineerName") or "oncall-voice",
+                "CALL_ENDED_GRACEFUL",
+                "OK",
+                f"Twilio ConversationRelay end frame dispatched ({handoff.get('reason', 'completed')})",
+            )
+            emit_state()
+            # Give Twilio ConversationRelay time to finish speaking the farewell + disconnect cue before ending <Connect>
+            spoken_len = len(result.get("fullText") or "")
+            wait_sec = 0.05 if source == "browser-simulator" else max(2.2, min(4.2, spoken_len * 0.085))
+            await asyncio.sleep(wait_sec)
+            if not turn_cancel.is_set():
+                await send_end(handoff)
+            return
         emit_state()
 
     try:

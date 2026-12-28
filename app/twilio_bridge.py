@@ -63,7 +63,7 @@ def build_conversation_relay_twiml(
       dtmfDetection="true"
       interruptible="any"
       interruptSensitivity="medium"
-      preemptible="true"
+      preemptible="false"
       hints="{escape(SRE_STT_HINTS)}"
       ttsProvider="{escape(primary.tts_provider)}"
       voice="{escape(primary.voice)}"
@@ -76,6 +76,7 @@ def build_conversation_relay_twiml(
       <Parameter name="publicHttpBase" value="{escape(public_http_base)}" />
     </ConversationRelay>
   </Connect>
+  <Hangup />
 </Response>"""
 
 

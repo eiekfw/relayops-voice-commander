@@ -88,7 +88,7 @@ async def health():
     }
 
 
-@app.get("/api/audio/{cue_name}")
+@app.api_route("/api/audio/{cue_name}", methods=["GET", "HEAD"])
 async def serve_audio_cue(cue_name: str):
     wav = get_audio_cue(cue_name)
     if not wav:
@@ -96,7 +96,10 @@ async def serve_audio_cue(cue_name: str):
     return Response(
         content=wav,
         media_type="audio/wav",
-        headers={"Cache-Control": "public, max-age=86400"},
+        headers={
+            "Content-Length": str(len(wav)),
+            "Cache-Control": "public, max-age=86400",
+        },
     )
 
 
