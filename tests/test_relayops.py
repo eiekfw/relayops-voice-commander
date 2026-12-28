@@ -32,6 +32,8 @@ def test_health_head_twiml_hints_and_audio_cues():
         assert tw.status_code == 200
         xml = tw.text
         assert "<ConversationRelay" in xml
+        assert "<Hangup />" in xml
+        assert 'preemptible="false"' in xml
         assert 'dtmfDetection="true"' in xml
         assert 'hints="' in xml
         assert "checkout-api" in xml
@@ -39,11 +41,13 @@ def test_health_head_twiml_hints_and_audio_cues():
         assert 'code="zh-TW"' in xml
         assert 'code="ja-JP"' in xml
 
-        for cue in ["armed.wav", "approved.wav", "denied.wav", "lang.wav", "probe.wav"]:
+        for cue in ["armed.wav", "approved.wav", "denied.wav", "lang.wav", "probe.wav", "disconnect.wav"]:
             au = client.get(f"/api/audio/{cue}")
             assert au.status_code == 200
             assert au.headers["content-type"].startswith("audio/wav")
             assert au.content[:4] == b"RIFF"
+            hau = client.head(f"/api/audio/{cue}")
+            assert hau.status_code == 200
 
 
 def test_dynamic_otp_2fa_pin_gate_and_postmortem_export():
@@ -140,18 +144,31 @@ def test_webhook_alert_and_websocket_e2e_with_play_and_end():
             # Test barge-in interrupt
             ws.send_text(json.dumps({"type": "interrupt", "utteranceUntilInterrupt": "Rollback of checkout-api"}))
 
-            # Test * multilingual switch -> emits play cue (lang.wav) + language frame + zh-TW spoken confirmation
+            # Test * multilingual switch -> emits non-preemptible play cue (lang.wav) + language frame + zh-TW confirmation
             ws.send_text(json.dumps({"type": "dtmf", "digit": "*"}))
             frames_star = [json.loads(ws.receive_text()) for _ in range(3)]
-            assert any(f["type"] == "play" and "lang.wav" in f["source"] for f in frames_star)
+            play_star = [f for f in frames_star if f["type"] == "play" and "lang.wav" in f["source"]]
+            assert play_star and play_star[0]["preemptible"] is False
             assert any(f["type"] == "language" and f["ttsLanguage"] == "zh-TW" for f in frames_star)
             assert any(f["type"] == "text" for f in frames_star)
 
-            # Punch dynamic OTP (or fallback 7319) -> emits play cue (approved.wav) + text confirmation
+            # Punch dynamic OTP (or fallback 7319) -> emits non-preemptible play cue (approved.wav) + text confirmation
             code = (engine.state.get("pendingAction") or {}).get("challengePin") or "7319"
             for d in list(code):
                 ws.send_text(json.dumps({"type": "dtmf", "digit": d}))
             frames_pin = [json.loads(ws.receive_text()) for _ in range(2)]
-            assert any(f["type"] == "play" and "approved.wav" in f["source"] for f in frames_pin)
+            play_pin = [f for f in frames_pin if f["type"] == "play" and "approved.wav" in f["source"]]
+            assert play_pin and play_pin[0]["preemptible"] is False
             assert any(f["type"] == "text" for f in frames_pin)
             assert engine.state["status"] == "RESOLVED"
+
+            # Say Traditional Chinese hangup -> emits disconnect.wav + end frame automatically!
+            ws.send_text(json.dumps({"type": "prompt", "voicePrompt": "謝謝，都正常了，掛斷吧", "lang": "zh-TW", "last": True}))
+            end_frames = []
+            for _ in range(12):
+                msg = json.loads(ws.receive_text())
+                end_frames.append(msg)
+                if msg.get("type") == "end":
+                    break
+            assert any(f["type"] == "play" and "disconnect.wav" in f["source"] for f in end_frames)
+            assert any(f["type"] == "end" and "handoffData" in f for f in end_frames)
