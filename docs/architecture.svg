@@ -20,7 +20,7 @@
   <circle cx="38" cy="42" r="7" fill="#f04438"/>
   <circle cx="38" cy="42" r="12" fill="none" stroke="#f04438" stroke-opacity="0.32" stroke-width="2"/>
   <text x="62" y="38" fill="#ffffff" font-size="21" font-weight="700" letter-spacing="-0.3">RelayOps v2 — Autonomous Voice Incident Dispatch Architecture</text>
-  <text x="62" y="61" fill="#9ba3b0" font-size="11.2" font-family="'IBM Plex Mono', Consolas, monospace">TWILIO CONVERSATIONRELAY (PLAY/HINTS/END)  |  GEMINI 3.5 STREAMING (10 TOOLS)  |  DYNAMIC 2FA OTP + SHA-256 AUDIT</text>
+  <text x="62" y="61" fill="#9ba3b0" font-size="11.2" font-family="'IBM Plex Mono', Consolas, monospace">TWILIO CONVERSATIONRELAY (PLAY/HINTS/LANG)  |  GEMINI 3.5 STREAMING (596ms TTFT)  |  DYNAMIC 2FA OTP + SHA-256 AUDIT</text>
   <rect x="972" y="25" width="194" height="32" rx="3" fill="#252b34" stroke="#f04438" stroke-opacity="0.7" stroke-width="1"/>
   <text x="1069" y="45" fill="#ffd5d2" font-size="11.5" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">HOTLINE +1 (928) 764-8753</text>
 
@@ -56,7 +56,7 @@
     <text x="134" y="123" fill="#1b4fd8" font-size="10.5" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">en-US  |  zh-TW  |  ja-JP</text>
     <text x="14" y="150" fill="#494d57" font-size="11">Procedural PCM WAV play frames</text>
     <text x="14" y="169" fill="#494d57" font-size="11">Real-time barge-in + DTMF capture</text>
-    <text x="14" y="188" fill="#494d57" font-size="11">Graceful voice call hangup (end)</text>
+    <text x="14" y="188" fill="#494d57" font-size="11">Mid-call language handoff frames</text>
     <text x="14" y="207" fill="#494d57" font-size="11">Outbound P0 Voice API trigger</text>
     <text x="14" y="226" fill="#0e8a5f" font-size="11" font-weight="600">X-Twilio-Signature HMAC verified</text>
   </g>
@@ -68,7 +68,7 @@
     <rect y="30" width="278" height="6" fill="#0e8a5f"/>
     <text x="14" y="23" fill="#ffffff" font-size="12.5" font-weight="700">03  RelayOps FastAPI Engine</text>
     <text x="14" y="59" fill="#17191e" font-size="10.6" font-family="'IBM Plex Mono', Consolas, monospace">POST /twiml · WSS /ws/relay</text>
-    <text x="14" y="78" fill="#17191e" font-size="10.6" font-family="'IBM Plex Mono', Consolas, monospace">GET  /api/audio/{cue}.wav (8kHz)</text>
+    <text x="14" y="78" fill="#17191e" font-size="10.6" font-family="'IBM Plex Mono', Consolas, monospace">GET  /api/audio/{cue}.wav (16kHz)</text>
     <rect x="14" y="89" width="250" height="28" rx="3" fill="#fff8eb" stroke="#e09100" stroke-width="1.1"/>
     <text x="22" y="107" fill="#93370d" font-size="10.8" font-weight="700">Dynamic 2FA OTP + Backup PIN Gate</text>
     <text x="14" y="136" fill="#494d57" font-size="11">SSRF-safe live HTTP endpoint probe</text>
@@ -86,18 +86,17 @@
     <rect y="30" width="202" height="6" fill="#1a1e24"/>
     <text x="14" y="23" fill="#ffffff" font-size="12.5" font-weight="700">04  Google Gemini</text>
     <text x="14" y="57" fill="#1b4fd8" font-size="11.8" font-weight="700">3.5 Flash-Lite Stream</text>
-    <text x="14" y="74" fill="#494d57" font-size="10.2">10 Live SRE Function Tools:</text>
+    <text x="14" y="74" fill="#494d57" font-size="10.2">Live SRE Function Tools:</text>
     <rect x="12" y="82" width="178" height="162" rx="3" fill="#13161b"/>
     <text x="19" y="99" fill="#d6dce6" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">get_incident_diagnostics</text>
-    <text x="19" y="114" fill="#d6dce6" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">query_error_logs</text>
-    <text x="19" y="129" fill="#fdb022" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">arm_rollback_deployment</text>
-    <text x="19" y="144" fill="#fdb022" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">arm_scale_service</text>
-    <text x="19" y="159" fill="#fdb022" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">arm_regional_failover</text>
-    <text x="19" y="174" fill="#32d583" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">probe_live_endpoint (NEW)</text>
-    <text x="19" y="189" fill="#38bdf8" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">switch_oncall_language</text>
-    <text x="19" y="204" fill="#32d583" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">generate_postmortem</text>
-    <text x="19" y="219" fill="#ff6b61" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">end_incident_call (NEW)</text>
-    <text x="19" y="234" fill="#98a2b3" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">register_oncall_engineer</text>
+    <text x="19" y="116" fill="#d6dce6" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">query_error_logs</text>
+    <text x="19" y="133" fill="#fdb022" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">arm_rollback_deployment</text>
+    <text x="19" y="150" fill="#fdb022" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">arm_scale_service</text>
+    <text x="19" y="167" fill="#fdb022" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">arm_regional_failover</text>
+    <text x="19" y="184" fill="#32d583" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">probe_live_endpoint (NEW)</text>
+    <text x="19" y="201" fill="#38bdf8" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">switch_oncall_language</text>
+    <text x="19" y="218" fill="#32d583" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">generate_postmortem</text>
+    <text x="19" y="235" fill="#98a2b3" font-size="9.4" font-family="'IBM Plex Mono', Consolas, monospace">register_oncall_engineer</text>
   </g>
 
   <!-- MODULE 5: SQLite SHA-256 Audit & Postmortems -->
@@ -135,11 +134,11 @@
 
   <line x1="636" y1="268" x2="582" y2="268" stroke="#b86200" stroke-width="2.2" marker-end="url(#mAmber)"/>
   <text x="609" y="256" fill="#93370d" font-size="9" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">text / play</text>
-  <text x="609" y="283" fill="#93370d" font-size="9" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">lang / end</text>
+  <text x="609" y="283" fill="#93370d" font-size="9" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">language</text>
 
   <line x1="920" y1="234" x2="960" y2="234" stroke="#1b4fd8" stroke-width="2.2" marker-end="url(#mCobalt)" marker-start="url(#mCobalt)"/>
   <text x="940" y="220" fill="#1b4fd8" font-size="9" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">Stream</text>
-  <text x="940" y="250" fill="#1b4fd8" font-size="9" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">10 Tools</text>
+  <text x="940" y="250" fill="#1b4fd8" font-size="9" font-weight="600" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace">SRE Tools</text>
 
   <line x1="781" y1="368" x2="781" y2="422" stroke="#1b4fd8" stroke-width="2" marker-end="url(#mCobalt)" marker-start="url(#mCobalt)"/>
 
