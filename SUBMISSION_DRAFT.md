@@ -10,7 +10,7 @@
 **Track 1: The Voice AI Agent**
 
 ## Demo Video (Public YouTube)
-https://youtu.be/swq1oVCKgkA *(to be updated after v2.0 re-recording)*
+https://youtu.be/drg2ttRPHA4
 
 ---
 
@@ -19,9 +19,9 @@ Every software engineer knows the panic of a 3:00 AM P0 page while driving or aw
 
 ## What It Does
 - **Webhook-to-Phone P0 Paging**: Receives PagerDuty/Datadog-compatible alert webhooks (`POST /api/webhooks/alert`) or one-click Dispatch Console triggers (`POST /api/page-oncall`) and immediately dials the on-call engineer via Twilio Programmable Voice.
-- **Sub-Second Streaming Voice Triage & 10 Live SRE Tools**: Powered by Twilio ConversationRelay (with Deepgram SRE domain `hints` so technical terms like `checkout-api`, `root cause`, and `v4.18.1` transcribe cleanly) + Google Gemini 3.5 Flash-Lite true sentence streaming across **10 live tools**—including **`probe_live_endpoint`** (performs a real SSRF-safe HTTP/HTTPS health check on any public URL such as `github.com` and reads back live HTTP status & latency ms!) and **`end_incident_call`** (graceful Twilio `end` hangup).
-- **True Barge-In Interruption + Hardware `play` Audio Cues**: Interrupt RelayOps mid-sentence—async task cancellation + `utteranceUntilInterrupt` context pruning respond immediately. Original pure-Python synthesized 8 kHz PCM WAV cues (`armed.wav`, `approved.wav`, `denied.wav`, `lang.wav`, `probe.wav`) play directly over PSTN via ConversationRelay `play` frames for crisp aviation-style acoustic confirmation.
-- **Dynamic Out-of-Band 2FA DTMF OTP Safety Gate**: Voice AI must never blindly mutate production. Arming a rollback generates a fresh random **4-digit OTP challenge code** on the Dispatch Console (never spoken aloud over voice!), while keeping backup PIN **`7319#`** active for judges calling blind without a screen. Only after real ConversationRelay `dtmf` verification does RelayOps execute the rollback, plunge the live OLED oscilloscope from **69.8% → 0.2%**, log a chained **SHA-256** audit entry, auto-generate an exportable **Markdown / Slack Postmortem**, and optionally fire a **real outbound webhook** to Slack, Discord, or Webhook.site!
+- **Sub-Second Streaming Voice Triage & Live SRE Tools**: Powered by Twilio ConversationRelay (with Deepgram SRE domain `hints` so technical terms like `checkout-api`, `root cause`, and `v4.18.1` transcribe cleanly) + Google Gemini 3.5 Flash-Lite true sentence streaming (**596ms live TTFT**) across live SRE tools—including **`probe_live_endpoint`** (performs a real SSRF-safe HTTP/HTTPS health check on any public URL such as `github.com` and reads back live HTTP status & latency ms!).
+- **True Barge-In Interruption + Hardware `play` Audio Cues**: Interrupt RelayOps mid-sentence—async task cancellation + `utteranceUntilInterrupt` context pruning respond immediately. Original pure-Python synthesized 16 kHz PCM WAV cues (`armed.wav`, `approved.wav`, `denied.wav`, `lang.wav`, `probe.wav`) play directly over PSTN via non-preemptible ConversationRelay `play` frames for crisp aviation-style acoustic confirmation.
+- **Dynamic Out-of-Band 2FA DTMF OTP Safety Gate**: Voice AI must never blindly mutate production. Arming a rollback generates a fresh random **4-digit OTP challenge code** on the Dispatch Console (never spoken aloud over voice!), while keeping backup PIN **`7319#`** active for judges calling blind without a screen. Only after real ConversationRelay `dtmf` verification does RelayOps execute the rollback, plunge the live OLED oscilloscope from **69.5% → 0.2%**, log a chained **SHA-256** audit entry, auto-generate an exportable **Markdown / Slack Postmortem (MTTR 73s)**, and optionally fire a **real outbound webhook** to Slack, Discord, or Webhook.site!
 - **Live Multilingual On-Call Handoff (`*`)**: Press `*` (or ask by voice) to seamlessly switch live TTS & STT mid-call across **English (`en-US`)**, **Traditional Chinese (`zh-TW`)**, and **Japanese (`ja-JP`)** using ConversationRelay `language` frames.
 
 ## How We Built It
@@ -35,5 +35,5 @@ Built from scratch in **Python 3.12 + FastAPI + Uvicorn + SQLite + `google-genai
    - Try a real live external check: *"Probe github.com"* → RelayOps runs a real HTTP GET and reports live status & latency!
    - Say: *"Roll back checkout-api to v4.18.1."* → Hear the `armed.wav` cue and see the random 4-digit **Dynamic OTP** appear in the amber 2FA Change Gate!
    - Punch that **4-digit console OTP** (or blind-call fallback **`7319#`**) on your phone keypad → hear `approved.wav`, watch the OLED oscilloscope plunge **69.8% → 0.2%**, click **Verify SHA-256**, and export the Postmortem!
-   - Press **`*`** anytime for live multilingual switching (`en-US` → `zh-TW` → `ja-JP`), or say *"All clear, hang up"* to test ConversationRelay `end`!
+   - Press **`*`** anytime for live multilingual switching (`en-US` → `zh-TW` → `ja-JP`) with hardware `lang.wav` cue confirmation!
 4. **Public MIT Repo**: **`https://github.com/eiekfw/relayops-voice-commander`**

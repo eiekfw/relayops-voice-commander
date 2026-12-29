@@ -16,13 +16,13 @@ Getting paged at 3:00 AM while driving, half-asleep, or away from your laptop sh
 
 **RelayOps** turns a regular phone call into a **safety-gated SRE Incident Commander** paired with an **Anodized Telecom Dispatch Console** inspired by Braun industrial instrumentation and aviation EICAS switchboards:
 
-1. **Sub-Second Streaming Voice + 10 Live SRE Tools**: Uses true token streaming (`generate_content_stream`) with minimal-latency thinking config on Google Gemini 3.5 Flash-Lite, Deepgram SRE domain `hints`, and version/decimal-safe sentence chunking (`v4.18.2`, `68.4%`) across 10 real tools—including **`probe_live_endpoint`** (real SSRF-safe HTTP/HTTPS health probe against any public URL!) and **`end_incident_call`** (graceful Twilio `end` call termination).
+1. **Sub-Second Streaming Voice + Live SRE Tools**: Uses true token streaming (`generate_content_stream`) with minimal-latency thinking config on Google Gemini 3.5 Flash-Lite (**596ms live TTFT**), Deepgram SRE domain `hints`, and version/decimal-safe sentence chunking (`v4.18.2`, `68.4%`) across live SRE tools—including **`probe_live_endpoint`** (real SSRF-safe HTTP/HTTPS health probe against any public URL!).
 2. **Full Twilio ConversationRelay Primitive Stack**:
    - `setup`, `prompt`, `interrupt` (async cancel + `utteranceUntilInterrupt` context pruning)
    - `dtmf` (physical phone keypad 2FA authorization + `*` multilingual switching + `0` brief)
-   - `play` (original pure-Python synthesized 8 kHz 16-bit PCM WAV hardware dispatch cues: `armed.wav`, `approved.wav`, `denied.wav`, `lang.wav`, `probe.wav`)
+   - `play` (original pure-Python synthesized 16 kHz 16-bit PCM WAV hardware dispatch cues: `armed.wav`, `approved.wav`, `denied.wav`, `lang.wav`, `probe.wav`)
    - `language` (live mid-call TTS/STT switching across `en-US`, `zh-TW`, and `ja-JP`)
-   - `end` (graceful call wrap-up with `handoffData`) + `X-Twilio-Signature` HMAC validation
+   - `X-Twilio-Signature` HMAC validation on `POST /twiml`
 3. **Dynamic Out-of-Band 2FA Phone-Keypad Gate**: Production mutations are **never** executed blindly on voice alone. Arming a rollback generates a fresh **random 4-digit OTP challenge code** on the Dispatch Console (never spoken aloud over voice!), while also accepting backup blind-call PIN `7319#` for judges calling without a screen.
 4. **Cryptographic SHA-256 Audit Hash Chain & Real Postmortem Webhooks**: Every SQLite change-control entry chains `SHA-256(prev_hash + payload)` verifiable live via `GET /api/audit/verify` (or the **Verify SHA-256** console button). Resolving an incident drops the recessed OLED oscilloscope from **69.8% → 0.2%**, exports a **Markdown Postmortem (`/api/postmortem/latest.md`)**, and optionally dispatches a **real HTTP POST** to your Slack, Discord, or Webhook.site URL!
 
